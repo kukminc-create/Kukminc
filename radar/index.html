@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>주식 수급 레이더</title>
+<meta name="description" content="외국인·기관 쌍끌이 수급과 시가 대비 눌림목, 전략 백테스트를 한 화면에서 보는 주식 수급 레이더">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%88%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --border: #dfe4ec;
+    --text: #111827;
+    --muted: #6b7280;
+    --accent: #1d4ed8;
+    --accent-soft: rgba(29, 78, 216, 0.10);
+    --up: #dc2626;
+    --up-soft: rgba(220, 38, 38, 0.10);
+    --down: #2563eb;
+    --down-soft: rgba(37, 99, 235, 0.10);
+    --dual: #0f766e;
+    --dual-soft: rgba(15, 118, 110, 0.12);
+    --warn: #b45309;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f17;
+      --surface: #131924;
+      --surface-2: #1c2433;
+      --border: #273244;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --up: #f87171;
+      --up-soft: rgba(248, 113, 113, 0.14);
+      --down: #60a5fa;
+      --down-soft: rgba(96, 165, 250, 0.14);
+      --dual: #2dd4bf;
+      --dual-soft: rgba(45, 212, 191, 0.14);
+      --warn: #fbbf24;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 14px calc(84px + env(safe-area-inset-bottom));
+  }
+  header {
+    margin-bottom: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .brand .sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .snapshot-note {
+    margin-top: 9px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .snapshot-note span { opacity: 0.85; font-weight: 600; }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 12px;
+    margin: 12px 0 14px;
+  }
+  .tab {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 9px 4px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .idx-section-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    margin: 2px 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .idx-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 480px) {
+    .idx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .idx-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 11px;
+    min-width: 0;
+  }
+  .idx-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .idx-val {
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 3px;
+  }
+  .idx-chg {
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .issue-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    margin-bottom: 10px;
+  }
+  .issue-card h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .issue-list {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .issue-list li + li { margin-top: 5px; }
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .search-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .search-box button {
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .search-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0 0 10px 2px;
+  }
+  .search-results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .search-chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 700px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    min-width: 0;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .stock-title {
+    min-width: 0;
+  }
+  .stock-name {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .stock-code {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .badge-dual { background: var(--dual-soft); color: var(--dual); }
+  .badge-dip { background: var(--down-soft); color: var(--down); }
+  .badge-bull { background: var(--up-soft); color: var(--up); }
+  .badge-flat { background: var(--surface-2); color: var(--muted); }
+
+  .price-col {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .price {
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .chg {
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .flat { color: var(--muted); }
+
+  .flows {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 11px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .flow-item {
+    min-width: 0;
+  }
+  .flow-label {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .flow-val {
+    font-weight: 700;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .btn-mini {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-del {
+    color: var(--muted);
+    background: transparent;
+  }
+
+  .sim-controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .field.full { grid-column: 1 / -1; }
+  .field label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .field select, .field input {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 0;
+  }
+  .btn-run {
+    grid-column: 1 / -1;
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 480px) {
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat-k { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .stat-v { font-size: 18px; font-weight: 800; margin-top: 2px; }
+
+  .chart-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .chart-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .trade-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .trade-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 28px 12px;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>📈 주식 수급 레이더</h1>
+      <div class="sub">KRX 수급 · 시가 대비 눌림목 · 백테스트</div>
+    </div>
+    <div class="snapshot-note" id="snapshotNote">⏱ 기준 데이터: 불러오는 중…</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="market">시황·이슈</button>
+    <button class="tab" data-tab="watch">관심종목</button>
+    <button class="tab" data-tab="radar">쌍끌이</button>
+    <button class="tab" data-tab="sim">시뮬레이터</button>
+  </div>
+
+  <!-- 0. 시황·이슈 -->
+  <section class="panel active" id="panel-market">
+    <div class="idx-section-title">
+      <span>🇺🇸 미국 증시</span>
+      <span id="usStatusTag"></span>
+    </div>
+    <div class="idx-grid" id="usIdxGrid"></div>
+
+    <div class="idx-section-title">
+      <span>🇰🇷 한국 증시 · 환율</span>
+      <span id="krStatusTag"></span>
+    </div>
+    <div class="idx-grid" id="krIdxGrid"></div>
+
+    <div id="briefingBox"></div>
+  </section>
+
+  <!-- 1. 관심종목 -->
+  <section class="panel" id="panel-watch">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="종목명 또는 코드 검색 (예: 한미반도체)">
+      <button id="btnSearch">추가</button>
+    </div>
+    <div class="search-hint" id="searchHint"></div>
+    <div class="search-results" id="searchResults"></div>
+    <div class="grid" id="watchGrid"></div>
+  </section>
+
+  <!-- 2. 쌍끌이 레이더 -->
+  <section class="panel" id="panel-radar">
+    <div class="chips" id="radarChips">
+      <button class="chip active" data-filter="all">전체 25선</button>
+      <button class="chip" data-filter="dual_dip">쌍끌이 + 음봉(눌림목)</button>
+      <button class="chip" data-filter="dual">쌍끌이 전체</button>
+      <button class="chip" data-filter="foreign">외인 순매수</button>
+      <button class="chip" data-filter="organ">기관 순매수</button>
+    </div>
+    <div class="grid" id="radarGrid"></div>
+  </section>
+
+  <!-- 3. 전략 시뮬레이터 -->
+  <section class="panel" id="panel-sim">
+    <div class="sim-controls">
+      <div class="field full">
+        <label>테스트 종목</label>
+        <select id="simCode"></select>
+      </div>
+      <div class="field full">
+        <label>매수 조건식</label>
+        <select id="simRule">
+          <option value="dual_dip">외인+기관 쌍끌이 + 당일 음봉 (눌림목)</option>
+          <option value="dual_all">외인+기관 쌍끌이 (양봉 포함)</option>
+          <option value="dip_only">시가 대비 -1% 이상 음봉 눌림</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>목표 익절 (%)</label>
+        <input type="number" id="simTp" value="5" step="0.5" min="1" max="30">
+      </div>
+      <div class="field">
+        <label>손절 기준 (%)</label>
+        <input type="number" id="simSl" value="-3" step="0.5" min="-20" max="-0.5">
+      </div>
+      <div class="field">
+        <label>최대 보유일</label>
+        <input type="number" id="simHold" value="5" min="1" max="15">
+      </div>
+      <div class="field">
+        <label>검증 기간 (거래일)</label>
+        <select id="simDays">
+          <option value="20">최근 20일</option>
+          <option value="40" selected>최근 40일</option>
+          <option value="60">최근 60일</option>
+        </select>
+      </div>
+      <button class="btn-run" id="btnRunSim">과거 데이터 백테스트 실행</button>
+    </div>
+
+    <div id="simOutput"></div>
+  </section>
+
+  <footer>
+    데이터: 네이버 금융 (지수·환율·일봉·투자자별 순매수) · 백테스트는 브라우저 안에서 계산됩니다.<br>
+    참고용 자료이며 투자 권유가 아닙니다.
+  </footer>
+</div>
+
+<!-- 수집된 실데이터 (빌드 시 주입) -->
+<script type="application/json" id="seed-data">{"snapshot_at":"2026-12-16T05:01:56","snapshot_label":"기준 데이터: 2026.12.16 05:01","bizdate":"20261215","watch_stocks":[{"code":"005930","name":"삼성전자","market":"코스피","price":172000,"open":174500,"high":176400,"low":169400,"change":-3500,"change_pct":-1.99,"open_pct":-1.43,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-4501618,"organ":914730,"individual":3808240,"foreign_ratio":"45.66%","dual":false},{"code":"000660","name":"SK하이닉스","market":"코스피","price":1150000,"open":1181000,"high":1187000,"low":1115000,"change":-41000,"change_pct":-3.44,"open_pct":-2.62,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-738994,"organ":-186972,"individual":219491,"foreign_ratio":"49.09%","dual":false},{"code":"000990","name":"DB하이텍","market":"코스피","price":77000,"open":79000,"high":79300,"low":75200,"change":800,"change_pct":1.05,"open_pct":-2.53,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-64766,"organ":-19741,"individual":83428,"foreign_ratio":"25.87%","dual":false},{"code":"277810","name":"레인보우로보틱스","market":"코스닥","price":610000,"open":569000,"high":614000,"low":563000,"change":46000,"change_pct":8.16,"open_pct":7.21,"candle":"양봉","status":"CLOSE","bizdate":"20261215","foreign":71879,"organ":21872,"individual":-92398,"foreign_ratio":"5.87%","dual":true},{"code":"108490","name":"로보티즈","market":"코스닥","price":289000,"open":288500,"high":290000,"low":275000,"change":4000,"change_pct":1.4,"open_pct":0.17,"candle":"양봉","status":"CLOSE","bizdate":"20261215","foreign":-13046,"organ":-18745,"individual":31686,"foreign_ratio":"7.16%","dual":false},{"code":"056080","name":"유진로봇","market":"코스닥","price":9210,"open":9270,"high":9350,"low":8700,"change":30,"change_pct":0.33,"open_pct":-0.65,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-154832,"organ":-19912,"individual":175744,"foreign_ratio":"23.15%","dual":false},{"code":"373220","name":"LG에너지솔루션","market":"코스피","price":346500,"open":345500,"high":349000,"low":340000,"change":500,"change_pct":0.14,"open_pct":0.29,"candle":"양봉","status":"CLOSE","bizdate":"20261215","foreign":-17723,"organ":31280,"individual":-13498,"foreign_ratio":"5.52%","dual":false},{"code":"247540","name":"에코프로비엠","market":"코스닥","price":95800,"open":98300,"high":98500,"low":92500,"change":-2400,"change_pct":-2.44,"open_pct":-2.54,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-69124,"organ":-62174,"individual":128486,"foreign_ratio":"14.51%","dual":false},{"code":"086520","name":"에코프로","market":"코스닥","price":71600,"open":72200,"high":72600,"low":69500,"change":-1200,"change_pct":-1.65,"open_pct":-0.83,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-94292,"organ":-112314,"individual":205944,"foreign_ratio":"17.92%","dual":false},{"code":"005490","name":"POSCO홀딩스","market":"코스피","price":273500,"open":275500,"high":277000,"low":268500,"change":-4000,"change_pct":-1.44,"open_pct":-0.73,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-82210,"organ":29312,"individual":3301,"foreign_ratio":"31.12%","dual":false},{"code":"035720","name":"카카오","market":"코스피","price":31650,"open":31850,"high":32000,"low":30450,"change":-200,"change_pct":-0.63,"open_pct":-0.63,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-571436,"organ":398260,"individual":163072,"foreign_ratio":"28.63%","dual":false}],"radar_stocks":[{"code":"277810","name":"레인보우로보틱스","market":"코스닥","price":610000,"open":569000,"high":614000,"low":563000,"change":46000,"change_pct":8.16,"open_pct":7.21,"candle":"양봉","status":"CLOSE","bizdate":"20261215","foreign":71879,"organ":21872,"individual":-92398,"foreign_ratio":"5.87%","dual":true},{"code":"058610","name":"에스피지","market":"코스닥","price":116600,"open":109700,"high":118400,"low":108500,"change":8300,"change_pct":7.66,"open_pct":6.29,"candle":"양봉","status":"CLOSE","bizdate":"20261215","foreign":49600,"organ":28198,"individual":-74251,"foreign_ratio":"4.70%","dual":true},{"code":"000270","name":"기아","market":"코스피","price":98400,"open":99200,"high":99300,"low":97000,"change":-1000,"change_pct":-1.01,"open_pct":-0.81,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-398305,"organ":420974,"individual":-21842,"foreign_ratio":"38.55%","dual":false},{"code":"373220","name":"LG에너지솔루션","market":"코스피","price":346500,"open":345500,"high":349000,"low":340000,"change":500,"change_pct":0.14,"open_pct":0.29,"candle":"양봉","status":"CLOSE","bizdate":"20261215","foreign":-17723,"organ":31280,"individual":-13498,"foreign_ratio":"5.52%","dual":false},{"code":"454910","name":"두산로보틱스","market":"코스피","price":57700,"open":57600,"high":58100,"low":55600,"change":500,"change_pct":0.87,"open_pct":0.17,"candle":"양봉","status":"CLOSE","bizdate":"20261215","foreign":-5651,"organ":18018,"individual":-11630,"foreign_ratio":"3.97%","dual":false},{"code":"039030","name":"이오테크닉스","market":"코스닥","price":288500,"open":285000,"high":296000,"low":277000,"change":3000,"change_pct":1.05,"open_pct":1.23,"candle":"양봉","status":"CLOSE","bizdate":"20261215","foreign":6760,"organ":-7837,"individual":1110,"foreign_ratio":"26.67%","dual":false},{"code":"005380","name":"현대차","market":"코스피","price":268500,"open":271000,"high":271000,"low":263500,"change":-2500,"change_pct":-0.92,"open_pct":-0.92,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-49155,"organ":37504,"individual":11112,"foreign_ratio":"23.64%","dual":false},{"code":"090460","name":"비에이치","market":"코스피","price":16140,"open":16170,"high":16300,"low":15660,"change":-20,"change_pct":-0.12,"open_pct":-0.19,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":5758,"organ":-20092,"individual":14019,"foreign_ratio":"14.20%","dual":false},{"code":"042700","name":"한미반도체","market":"코스피","price":162100,"open":163200,"high":165400,"low":156500,"change":-2800,"change_pct":-1.7,"open_pct":-0.67,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-29840,"organ":-568,"individual":28008,"foreign_ratio":"7.51%","dual":false},{"code":"108490","name":"로보티즈","market":"코스닥","price":289000,"open":288500,"high":290000,"low":275000,"change":4000,"change_pct":1.4,"open_pct":0.17,"candle":"양봉","status":"CLOSE","bizdate":"20261215","foreign":-13046,"organ":-18745,"individual":31686,"foreign_ratio":"7.16%","dual":false},{"code":"005490","name":"POSCO홀딩스","market":"코스피","price":273500,"open":275500,"high":277000,"low":268500,"change":-4000,"change_pct":-1.44,"open_pct":-0.73,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-82210,"organ":29312,"individual":3301,"foreign_ratio":"31.12%","dual":false},{"code":"141080","name":"리가켐바이오","market":"코스닥","price":72400,"open":69300,"high":73800,"low":67100,"change":3200,"change_pct":4.62,"open_pct":4.47,"candle":"양봉","status":"CLOSE","bizdate":"20261215","foreign":-198015,"organ":134689,"individual":47540,"foreign_ratio":"12.88%","dual":false},{"code":"003670","name":"포스코퓨처엠","market":"코스피","price":182100,"open":186000,"high":187000,"low":177800,"change":-4300,"change_pct":-2.31,"open_pct":-2.1,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-35540,"organ":-33063,"individual":67916,"foreign_ratio":"9.65%","dual":false},{"code":"196170","name":"알테오젠","market":"코스닥","price":178700,"open":182900,"high":185600,"low":171000,"change":-4200,"change_pct":-2.3,"open_pct":-2.3,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-47807,"organ":-29729,"individual":76933,"foreign_ratio":"17.01%","dual":false},{"code":"000990","name":"DB하이텍","market":"코스피","price":77000,"open":79000,"high":79300,"low":75200,"change":800,"change_pct":1.05,"open_pct":-2.53,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-64766,"organ":-19741,"individual":83428,"foreign_ratio":"25.87%","dual":false},{"code":"247540","name":"에코프로비엠","market":"코스닥","price":95800,"open":98300,"high":98500,"low":92500,"change":-2400,"change_pct":-2.44,"open_pct":-2.54,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-69124,"organ":-62174,"individual":128486,"foreign_ratio":"14.51%","dual":false},{"code":"006400","name":"삼성SDI","market":"코스피","price":475500,"open":480500,"high":482500,"low":461500,"change":-9000,"change_pct":-1.86,"open_pct":-1.04,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-143508,"organ":5040,"individual":136007,"foreign_ratio":"24.97%","dual":false},{"code":"068270","name":"셀트리온","market":"코스피","price":214500,"open":226000,"high":226500,"low":210500,"change":-12000,"change_pct":-5.3,"open_pct":-5.09,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-144882,"organ":-13093,"individual":155405,"foreign_ratio":"26.39%","dual":false},{"code":"035720","name":"카카오","market":"코스피","price":31650,"open":31850,"high":32000,"low":30450,"change":-200,"change_pct":-0.63,"open_pct":-0.63,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-571436,"organ":398260,"individual":163072,"foreign_ratio":"28.63%","dual":false},{"code":"056080","name":"유진로봇","market":"코스닥","price":9210,"open":9270,"high":9350,"low":8700,"change":30,"change_pct":0.33,"open_pct":-0.65,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-154832,"organ":-19912,"individual":175744,"foreign_ratio":"23.15%","dual":false},{"code":"086520","name":"에코프로","market":"코스닥","price":71600,"open":72200,"high":72600,"low":69500,"change":-1200,"change_pct":-1.65,"open_pct":-0.83,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-94292,"organ":-112314,"individual":205944,"foreign_ratio":"17.92%","dual":false},{"code":"035420","name":"NAVER","market":"코스피","price":155700,"open":159100,"high":161000,"low":151600,"change":-3900,"change_pct":-2.44,"open_pct":-2.14,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-131604,"organ":-112665,"individual":241047,"foreign_ratio":"34.83%","dual":false},{"code":"298380","name":"에이비엘바이오","market":"코스닥","price":52900,"open":53700,"high":54900,"low":48850,"change":400,"change_pct":0.76,"open_pct":-1.49,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-368850,"organ":68664,"individual":151403,"foreign_ratio":"11.79%","dual":false},{"code":"000660","name":"SK하이닉스","market":"코스피","price":1150000,"open":1181000,"high":1187000,"low":1115000,"change":-41000,"change_pct":-3.44,"open_pct":-2.62,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-738994,"organ":-186972,"individual":219491,"foreign_ratio":"49.09%","dual":false},{"code":"005930","name":"삼성전자","market":"코스피","price":172000,"open":174500,"high":176400,"low":169400,"change":-3500,"change_pct":-1.99,"open_pct":-1.43,"candle":"음봉","status":"CLOSE","bizdate":"20261215","foreign":-4501618,"organ":914730,"individual":3808240,"foreign_ratio":"45.66%","dual":false}],"market":{"kr":[{"code":"KOSPI","name":"코스피","price":"5,010.04","change":"-121.20","pct":-2.36,"status":"CLOSE"},{"code":"KOSDAQ","name":"코스닥","price":"740.52","change":"6.35","pct":0.86,"status":"CLOSE"}],"us":[{"code":".DJI","name":"다우존스","price":"47,979.26","change":"-520.29","pct":-1.07,"status":"OPEN"},{"code":".INX","name":"S&P 500","price":"6,947.82","change":"-36.76","pct":-0.53,"status":"OPEN"},{"code":".IXIC","name":"나스닥 종합","price":"23,320.71","change":"11.96","pct":0.05,"status":"OPEN"}],"fx":{"name":"원/달러 환율","price":"1,341.30","change":"15.80","pct":1.19}},"briefing":{"date":"2026-12-16","us_title":"🇺🇸 간밤 미국 증시 핵심 이슈 (12/15 장중·진행중)","us_items":["오라클 실적 서프라이즈(+8%대) & 구글·메타 420억 달러 클라우드 계약으로 AI 투자 우려 일부 완화","11월 생산자물가지수(PPI) 전월비 -0.1%(예상 -0.2% 소폭 상회) 발표 속 인플레 경계감 잔존","나스닥·S&P500 장 초반 상승 출발 후 다우 -1%대 약세와 함께 혼조세"],"kr_title":"🇰🇷 직전 한국 증시 핵심 이슈 (12/15 마감)","kr_items":["코스피 5,010.04(-2.36%): 외국인 2.8조 순매도(8거래일 연속) 속 개인·기관 방어로 5,000선 턱걸이","코스닥 740.52(+0.86%): 로봇주(레인보우로보틱스 +7.98% 쌍끌이)와 AI·지역화폐 강세로 반등","원·달러 환율 1,341~1,344원대 급등, MSCI 한국 ETF(EWY) 분배락·SK하이닉스 자사주 매입 종료 영향"],"cp_title":"📌 오늘 장전 체크포인트","checkpoints":["오전 6시 미국 정규장 최종 마감(엔비디아·필라델피아 반도체지수 반등 여부)","외국인 8거래일 연속 순매도 진정 및 원·달러 환율 1,340원대 안착 여부","17일(현지시간) 마이크론 실적 발표를 앞둔 삼성전자·SK하이닉스 저가 매수세 유입 여부"]},"history":{"005930":[{"d":"2026-09-17","o":257000,"h":259000,"l":251500,"c":256000,"f":-2170687,"g":196838},{"d":"2026-09-18","o":261000,"h":262000,"l":257500,"c":260000,"f":-1673323,"g":2746972},{"d":"2026-09-21","o":264000,"h":275000,"l":263500,"c":275000,"f":4080410,"g":4186614},{"d":"2026-09-22","o":283000,"h":283500,"l":271500,"c":277500,"f":659851,"g":259459},{"d":"2026-09-23","o":284500,"h":286500,"l":281000,"c":286500,"f":4513767,"g":1346883},{"d":"2026-09-28","o":284500,"h":285500,"l":268500,"c":270000,"f":-4999903,"g":-2410724},{"d":"2026-09-29","o":266000,"h":276000,"l":266000,"c":275000,"f":-2508369,"g":53759},{"d":"2026-09-30","o":274500,"h":276000,"l":267500,"c":269500,"f":-3191284,"g":-1409182},{"d":"2026-10-01","o":266500,"h":276000,"l":264500,"c":274500,"f":-758236,"g":46127},{"d":"2026-10-02","o":273500,"h":277000,"l":271500,"c":276000,"f":-350942,"g":614278},{"d":"2026-10-06","o":278500,"h":279000,"l":270000,"c":273000,"f":-2064174,"g":-193422},{"d":"2026-10-07","o":269500,"h":279500,"l":268000,"c":269000,"f":-118283,"g":-819541},{"d":"2026-10-08","o":269500,"h":270000,"l":262000,"c":263000,"f":-1307041,"g":-4087636},{"d":"2026-10-12","o":260000,"h":262500,"l":249000,"c":251000,"f":-2178086,"g":-1719656},{"d":"2026-10-13","o":241500,"h":244000,"l":228000,"c":234000,"f":-5943474,"g":1016744},{"d":"2026-10-14","o":233500,"h":241500,"l":230000,"c":234500,"f":-829758,"g":310050},{"d":"2026-10-15","o":216500,"h":221500,"l":204500,"c":207500,"f":-7280040,"g":2391459},{"d":"2026-10-16","o":215000,"h":222500,"l":210500,"c":217000,"f":906438,"g":-1447523},{"d":"2026-10-19","o":207000,"h":224000,"l":206500,"c":223500,"f":1241581,"g":-42900},{"d":"2026-10-20","o":219500,"h":219500,"l":208000,"c":209000,"f":1801659,"g":-2760235},{"d":"2026-10-21","o":217000,"h":228000,"l":217000,"c":223500,"f":2055241,"g":313027},{"d":"2026-10-22","o":221500,"h":226000,"l":212000,"c":214500,"f":-585787,"g":-400833},{"d":"2026-10-23","o":206000,"h":215500,"l":203500,"c":213500,"f":-868997,"g":627670},{"d":"2026-10-26","o":213500,"h":216000,"l":211500,"c":213500,"f":-984399,"g":627948},{"d":"2026-10-27","o":222000,"h":225500,"l":220000,"c":225000,"f":1052520,"g":412198},{"d":"2026-10-28","o":231000,"h":247000,"l":228000,"c":245000,"f":1522344,"g":1620180},{"d":"2026-10-29","o":241000,"h":249000,"l":226000,"c":230500,"f":-518762,"g":245680},{"d":"2026-10-30","o":223500,"h":229500,"l":216500,"c":220500,"f":-1072820,"g":1742739},{"d":"2026-11-02","o":219000,"h":232000,"l":217000,"c":230000,"f":515900,"g":733138},{"d":"2026-11-03","o":220500,"h":223000,"l":217000,"c":222000,"f":-953731,"g":-157913},{"d":"2026-11-04","o":226500,"h":228000,"l":208000,"c":221500,"f":-3828533,"g":770856},{"d":"2026-11-05","o":213000,"h":213500,"l":199800,"c":201500,"f":-5772197,"g":75714},{"d":"2026-11-06","o":180000,"h":196500,"l":179200,"c":193500,"f":-655978,"g":-242926},{"d":"2026-11-09","o":187200,"h":195400,"l":183800,"c":187000,"f":-458714,"g":1509865},{"d":"2026-11-10","o":199400,"h":201500,"l":196400,"c":197300,"f":46582,"g":822596},{"d":"2026-11-11","o":197100,"h":208500,"l":196300,"c":208000,"f":2648292,"g":-629449},{"d":"2026-11-12","o":208500,"h":214000,"l":206000,"c":206500,"f":3611532,"g":-1283117},{"d":"2026-11-13","o":214000,"h":216000,"l":205000,"c":209000,"f":8216,"g":-328604},{"d":"2026-11-16","o":206500,"h":208000,"l":194900,"c":195000,"f":-3105597,"g":852610},{"d":"2026-11-17","o":191400,"h":195900,"l":189200,"c":189800,"f":-2484383,"g":875284},{"d":"2026-11-18","o":196900,"h":199950,"l":188800,"c":196400,"f":-869394,"g":1104534},{"d":"2026-11-19","o":196000,"h":197600,"l":189800,"c":197400,"f":-561332,"g":-186318},{"d":"2026-11-20","o":188100,"h":189300,"l":180100,"c":180900,"f":-2299994,"g":-1915397},{"d":"2026-11-23","o":177600,"h":181000,"l":171500,"c":180600,"f":-45179,"g":661271},{"d":"2026-11-24","o":193200,"h":193700,"l":182500,"c":182900,"f":2348072,"g":1176494},{"d":"2026-11-25","o":178500,"h":179900,"l":166000,"c":166900,"f":-5763083,"g":-948317},{"d":"2026-11-26","o":172900,"h":176700,"l":170700,"c":171500,"f":-537801,"g":1862261},{"d":"2026-11-27","o":171200,"h":179900,"l":169000,"c":179500,"f":2554942,"g":495416},{"d":"2026-11-30","o":182500,"h":191700,"l":181200,"c":191100,"f":5140224,"g":-1067230},{"d":"2026-12-01","o":194100,"h":198700,"l":189200,"c":194800,"f":3068233,"g":-206008},{"d":"2026-12-02","o":197300,"h":202500,"l":191600,"c":192000,"f":1255230,"g":73179},{"d":"2026-12-03","o":195500,"h":202000,"l":194500,"c":200000,"f":1468553,"g":1366556},{"d":"2026-12-04","o":207500,"h":210500,"l":188400,"c":190900,"f":-1445033,"g":1871819},{"d":"2026-12-07","o":193000,"h":193700,"l":183100,"c":186100,"f":-709841,"g":-219065},{"d":"2026-12-08","o":180500,"h":187600,"l":180300,"c":186200,"f":-1102295,"g":-56744},{"d":"2026-12-09","o":182800,"h":184200,"l":181200,"c":182400,"f":-687747,"g":-1732537},{"d":"2026-12-10","o":190000,"h":191700,"l":184100,"c":186700,"f":256881,"g":31607},{"d":"2026-12-11","o":178300,"h":179900,"l":175900,"c":179500,"f":-5066851,"g":-1142104},{"d":"2026-12-14","o":179700,"h":180300,"l":174800,"c":175200,"f":-5389092,"g":2002468},{"d":"2026-12-15","o":175500,"h":176400,"l":169400,"c":172000,"f":-4501618,"g":914730}],"000990":[{"d":"2026-09-17","o":130900,"h":131400,"l":122500,"c":125000,"f":-172739,"g":-34256},{"d":"2026-09-18","o":128300,"h":128400,"l":122400,"c":125900,"f":-41900,"g":19198},{"d":"2026-09-21","o":125200,"h":132800,"l":122500,"c":132800,"f":-3809,"g":-8829},{"d":"2026-09-22","o":134500,"h":134500,"l":127900,"c":130300,"f":-13265,"g":35164},{"d":"2026-09-23","o":131000,"h":132500,"l":128400,"c":131700,"f":67359,"g":-4220},{"d":"2026-09-28","o":130500,"h":131700,"l":125100,"c":125600,"f":71387,"g":-42735},{"d":"2026-09-29","o":125900,"h":141900,"l":125800,"c":141900,"f":37183,"g":169195},{"d":"2026-09-30","o":138900,"h":141100,"l":134200,"c":137700,"f":-145800,"g":18435},{"d":"2026-10-01","o":137800,"h":142500,"l":137500,"c":141400,"f":-59936,"g":48276},{"d":"2026-10-02","o":142000,"h":144500,"l":139100,"c":141300,"f":-8079,"g":-3173},{"d":"2026-10-06","o":143000,"h":143100,"l":136800,"c":141100,"f":17094,"g":-136802},{"d":"2026-10-07","o":138500,"h":141500,"l":132800,"c":133300,"f":212598,"g":-226658},{"d":"2026-10-08","o":135000,"h":141700,"l":134500,"c":136500,"f":232100,"g":-203383},{"d":"2026-10-12","o":133800,"h":137500,"l":128600,"c":129700,"f":124963,"g":-81950},{"d":"2026-10-13","o":124000,"h":129000,"l":121900,"c":127400,"f":26949,"g":43661},{"d":"2026-10-14","o":126500,"h":127500,"l":115000,"c":117300,"f":72640,"g":-58015},{"d":"2026-10-15","o":110000,"h":111300,"l":99800,"c":100000,"f":130900,"g":-70484},{"d":"2026-10-16","o":105500,"h":109900,"l":102700,"c":106500,"f":-10230,"g":14909},{"d":"2026-10-19","o":102900,"h":109400,"l":101200,"c":109300,"f":37300,"g":-100247},{"d":"2026-10-20","o":106000,"h":106000,"l":98600,"c":98700,"f":60645,"g":-64302},{"d":"2026-10-21","o":103000,"h":106400,"l":101100,"c":104000,"f":-56409,"g":54720},{"d":"2026-10-22","o":103000,"h":103800,"l":97500,"c":98400,"f":105864,"g":-76024},{"d":"2026-10-23","o":96700,"h":98300,"l":92300,"c":96300,"f":-49035,"g":56206},{"d":"2026-10-26","o":95300,"h":97000,"l":92100,"c":92800,"f":39823,"g":-25162},{"d":"2026-10-27","o":95900,"h":97900,"l":92900,"c":95400,"f":-1079,"g":-64394},{"d":"2026-10-28","o":96800,"h":101000,"l":96400,"c":100900,"f":-56160,"g":58092},{"d":"2026-10-29","o":98000,"h":99800,"l":95600,"c":97900,"f":107373,"g":-63166},{"d":"2026-10-30","o":95200,"h":95800,"l":90100,"c":90300,"f":61520,"g":-47901},{"d":"2026-11-02","o":89700,"h":100200,"l":89600,"c":97200,"f":92112,"g":-109092},{"d":"2026-11-03","o":95400,"h":99900,"l":93800,"c":98900,"f":-160322,"g":205248},{"d":"2026-11-04","o":101200,"h":105200,"l":93300,"c":99000,"f":-139819,"g":75600},{"d":"2026-11-05","o":93800,"h":94000,"l":83100,"c":84900,"f":18062,"g":-78904},{"d":"2026-11-06","o":74500,"h":89000,"l":74500,"c":85800,"f":-92567,"g":103474},{"d":"2026-11-09","o":81300,"h":86000,"l":79500,"c":81000,"f":19105,"g":-11820},{"d":"2026-11-10","o":87500,"h":89100,"l":85200,"c":86600,"f":-28187,"g":66444},{"d":"2026-11-11","o":87200,"h":99400,"l":87200,"c":98900,"f":-47060,"g":72176},{"d":"2026-11-12","o":89100,"h":89300,"l":81200,"c":81600,"f":-696641,"g":-153447},{"d":"2026-11-13","o":83000,"h":86000,"l":81300,"c":82700,"f":117260,"g":-35134},{"d":"2026-11-16","o":81900,"h":81900,"l":73200,"c":73700,"f":58820,"g":-128642},{"d":"2026-11-17","o":73100,"h":75700,"l":71200,"c":72000,"f":94298,"g":-91253},{"d":"2026-11-18","o":74600,"h":76000,"l":70500,"c":75800,"f":52666,"g":-17907},{"d":"2026-11-19","o":75000,"h":76000,"l":71500,"c":76000,"f":-7231,"g":-39600},{"d":"2026-11-20","o":71100,"h":71400,"l":67200,"c":67300,"f":80684,"g":-150456},{"d":"2026-11-23","o":66100,"h":68000,"l":64500,"c":67700,"f":40704,"g":19779},{"d":"2026-11-24","o":70700,"h":72700,"l":68000,"c":68300,"f":92174,"g":21808},{"d":"2026-11-25","o":67600,"h":68700,"l":63400,"c":63600,"f":161365,"g":-190919},{"d":"2026-11-26","o":66600,"h":68100,"l":65800,"c":66600,"f":19526,"g":46458},{"d":"2026-11-27","o":65700,"h":70900,"l":65500,"c":70700,"f":24992,"g":-8417},{"d":"2026-11-30","o":71500,"h":75300,"l":71500,"c":75100,"f":23709,"g":28611},{"d":"2026-12-01","o":75600,"h":77400,"l":74000,"c":76600,"f":76971,"g":-43141},{"d":"2026-12-02","o":77100,"h":79800,"l":75200,"c":75400,"f":47430,"g":-25319},{"d":"2026-12-03","o":76000,"h":82000,"l":75500,"c":81200,"f":53367,"g":33962},{"d":"2026-12-04","o":82600,"h":83500,"l":74400,"c":76000,"f":104573,"g":-86354},{"d":"2026-12-07","o":76800,"h":77800,"l":72900,"c":75200,"f":-4615,"g":-840},{"d":"2026-12-08","o":73000,"h":78000,"l":72800,"c":77600,"f":-26038,"g":49644},{"d":"2026-12-09","o":76200,"h":78500,"l":75500,"c":76600,"f":30215,"g":-36801},{"d":"2026-12-10","o":79900,"h":81000,"l":78900,"c":79900,"f":-95062,"g":138348},{"d":"2026-12-11","o":76600,"h":77200,"l":73900,"c":76600,"f":27102,"g":-44384},{"d":"2026-12-14","o":76800,"h":84000,"l":75300,"c":79600,"f":-69885,"g":40054},{"d":"2026-12-15","o":78500,"h":80900,"l":75200,"c":77000,"f":-64766,"g":-19741}],"277810":[{"d":"2026-09-17","o":425500,"h":433500,"l":419000,"c":429500,"f":-3338,"g":10287},{"d":"2026-09-18","o":439500,"h":445000,"l":430000,"c":434500,"f":5247,"g":-5222},{"d":"2026-09-21","o":434500,"h":440500,"l":430000,"c":439500,"f":7762,"g":200},{"d":"2026-09-22","o":444500,"h":453500,"l":437000,"c":442000,"f":3737,"g":9827},{"d":"2026-09-23","o":450000,"h":452500,"l":430500,"c":435500,"f":-15897,"g":-1145},{"d":"2026-09-28","o":438000,"h":438500,"l":421000,"c":422500,"f":-13288,"g":-6011},{"d":"2026-09-29","o":425000,"h":426000,"l":410500,"c":420500,"f":-4423,"g":-11555},{"d":"2026-09-30","o":418500,"h":429000,"l":418000,"c":419500,"f":-58,"g":5580},{"d":"2026-10-01","o":418000,"h":439000,"l":412000,"c":435500,"f":21076,"g":13019},{"d":"2026-10-02","o":436000,"h":452000,"l":432500,"c":448500,"f":26270,"g":1569},{"d":"2026-10-06","o":448500,"h":468500,"l":448500,"c":466000,"f":16742,"g":14737},{"d":"2026-10-07","o":462000,"h":470000,"l":446500,"c":447500,"f":-6634,"g":-99},{"d":"2026-10-08","o":448000,"h":449500,"l":429000,"c":431500,"f":-10905,"g":5610},{"d":"2026-10-12","o":429500,"h":430500,"l":391000,"c":394000,"f":-45180,"g":-5241},{"d":"2026-10-13","o":377000,"h":385500,"l":364500,"c":383500,"f":-17922,"g":25300},{"d":"2026-10-14","o":380500,"h":390000,"l":375500,"c":379000,"f":-6295,"g":248},{"d":"2026-10-15","o":360000,"h":363000,"l":335000,"c":335000,"f":-8718,"g":3123},{"d":"2026-10-16","o":347000,"h":361000,"l":344000,"c":355500,"f":9572,"g":-7975},{"d":"2026-10-19","o":337000,"h":381000,"l":334500,"c":380000,"f":3895,"g":11484},{"d":"2026-10-20","o":387000,"h":389000,"l":360500,"c":362000,"f":-7621,"g":2654},{"d":"2026-10-21","o":373000,"h":376500,"l":364000,"c":374500,"f":868,"g":-2169},{"d":"2026-10-22","o":374500,"h":385000,"l":360500,"c":363500,"f":348,"g":-3511},{"d":"2026-10-23","o":350500,"h":355500,"l":342000,"c":349000,"f":-2025,"g":3581},{"d":"2026-10-26","o":349500,"h":364500,"l":342000,"c":348000,"f":3004,"g":-3170},{"d":"2026-10-27","o":350500,"h":364500,"l":349500,"c":357000,"f":5952,"g":-1822},{"d":"2026-10-28","o":361500,"h":409000,"l":359500,"c":407500,"f":9040,"g":31754},{"d":"2026-10-29","o":402000,"h":402000,"l":373000,"c":378000,"f":-26547,"g":-5915},{"d":"2026-10-30","o":361500,"h":371500,"l":356000,"c":358000,"f":-3150,"g":-603},{"d":"2026-11-02","o":354000,"h":366000,"l":353000,"c":364500,"f":-10024,"g":2320},{"d":"2026-11-03","o":355000,"h":358000,"l":343000,"c":351500,"f":-3709,"g":-4230},{"d":"2026-11-04","o":354500,"h":359000,"l":330000,"c":351500,"f":-222,"g":-8695},{"d":"2026-11-05","o":347500,"h":352000,"l":325500,"c":333000,"f":-8737,"g":5775},{"d":"2026-11-06","o":301000,"h":337000,"l":300500,"c":325000,"f":3418,"g":3571},{"d":"2026-11-09","o":311500,"h":319000,"l":298000,"c":300500,"f":-1288,"g":2074},{"d":"2026-11-10","o":315000,"h":326500,"l":306500,"c":320500,"f":10911,"g":5499},{"d":"2026-11-11","o":330000,"h":352000,"l":325000,"c":349000,"f":7247,"g":8810},{"d":"2026-11-12","o":348000,"h":363000,"l":342500,"c":343000,"f":-371,"g":-5692},{"d":"2026-11-13","o":351500,"h":402000,"l":351500,"c":378500,"f":-1224,"g":34230},{"d":"2026-11-16","o":374500,"h":386000,"l":356500,"c":358500,"f":-25044,"g":1381},{"d":"2026-11-17","o":347500,"h":354000,"l":334500,"c":340500,"f":-13024,"g":4323},{"d":"2026-11-18","o":350500,"h":414000,"l":348000,"c":408000,"f":8149,"g":53892},{"d":"2026-11-19","o":400500,"h":428000,"l":382500,"c":422500,"f":-43538,"g":60103},{"d":"2026-11-20","o":415000,"h":432000,"l":400000,"c":403000,"f":-35322,"g":24560},{"d":"2026-11-23","o":397500,"h":415000,"l":393000,"c":412000,"f":-57412,"g":31369},{"d":"2026-11-24","o":417000,"h":481500,"l":412500,"c":451500,"f":30506,"g":90502},{"d":"2026-11-25","o":465000,"h":474000,"l":453500,"c":455000,"f":-44630,"g":35837},{"d":"2026-11-26","o":470000,"h":496000,"l":464000,"c":481000,"f":-16922,"g":37765},{"d":"2026-11-27","o":487000,"h":534000,"l":486500,"c":532000,"f":10552,"g":66420},{"d":"2026-11-30","o":565000,"h":593000,"l":549000,"c":577000,"f":25510,"g":33176},{"d":"2026-12-01","o":561000,"h":600000,"l":558000,"c":589000,"f":39520,"g":-50},{"d":"2026-12-02","o":587000,"h":600000,"l":553000,"c":558000,"f":28246,"g":-24337},{"d":"2026-12-03","o":570000,"h":599000,"l":563000,"c":594000,"f":48107,"g":11611},{"d":"2026-12-04","o":591000,"h":591000,"l":505000,"c":513000,"f":-67587,"g":-75723},{"d":"2026-12-07","o":536000,"h":550000,"l":510000,"c":522000,"f":12124,"g":-6874},{"d":"2026-12-08","o":508000,"h":522000,"l":490500,"c":519000,"f":-52950,"g":-3935},{"d":"2026-12-09","o":516000,"h":542000,"l":510000,"c":529000,"f":10383,"g":16384},{"d":"2026-12-10","o":564000,"h":582000,"l":532000,"c":555000,"f":27520,"g":-61},{"d":"2026-12-11","o":529000,"h":561000,"l":521000,"c":560000,"f":253,"g":24013},{"d":"2026-12-14","o":580000,"h":588000,"l":555000,"c":564000,"f":13537,"g":-8153},{"d":"2026-12-15","o":581000,"h":614000,"l":555000,"c":610000,"f":71879,"g":21872}],"108490":[{"d":"2026-09-17","o":311500,"h":316500,"l":300000,"c":312000,"f":200,"g":10202},{"d":"2026-09-18","o":313500,"h":314500,"l":304500,"c":307500,"f":7167,"g":-72514},{"d":"2026-09-21","o":306500,"h":311000,"l":302000,"c":308000,"f":14406,"g":-23410},{"d":"2026-09-22","o":308000,"h":313500,"l":297500,"c":302500,"f":9979,"g":-43496},{"d":"2026-09-23","o":310000,"h":313500,"l":297000,"c":301500,"f":-36760,"g":-14759},{"d":"2026-09-28","o":297500,"h":300000,"l":281500,"c":283500,"f":-38562,"g":-41985},{"d":"2026-09-29","o":293500,"h":293500,"l":277000,"c":288500,"f":-13697,"g":-30437},{"d":"2026-09-30","o":283500,"h":292000,"l":283000,"c":288500,"f":27380,"g":-6885},{"d":"2026-10-01","o":287500,"h":297000,"l":276500,"c":296000,"f":7157,"g":17737},{"d":"2026-10-02","o":296500,"h":316000,"l":294000,"c":312000,"f":50342,"g":42858},{"d":"2026-10-06","o":309000,"h":323000,"l":306500,"c":317000,"f":42158,"g":18923},{"d":"2026-10-07","o":317500,"h":324000,"l":303500,"c":304000,"f":-3097,"g":3671},{"d":"2026-10-08","o":307500,"h":316500,"l":293500,"c":298000,"f":37444,"g":-56988},{"d":"2026-10-12","o":293500,"h":294000,"l":256500,"c":260000,"f":-66389,"g":-70983},{"d":"2026-10-13","o":248000,"h":252500,"l":233500,"c":250500,"f":13663,"g":-49688},{"d":"2026-10-14","o":248000,"h":256500,"l":244000,"c":248000,"f":4736,"g":-10448},{"d":"2026-10-15","o":228000,"h":232000,"l":210000,"c":211000,"f":10809,"g":-47446},{"d":"2026-10-16","o":222000,"h":237000,"l":217500,"c":234000,"f":12504,"g":4130},{"d":"2026-10-19","o":217000,"h":243500,"l":215000,"c":243500,"f":-16750,"g":17785},{"d":"2026-10-20","o":243000,"h":246500,"l":231500,"c":231500,"f":-50226,"g":10135},{"d":"2026-10-21","o":241500,"h":247000,"l":233000,"c":246500,"f":-7954,"g":23987},{"d":"2026-10-22","o":245500,"h":249000,"l":227000,"c":232000,"f":-19653,"g":-176},{"d":"2026-10-23","o":225000,"h":229000,"l":218000,"c":226500,"f":-11725,"g":2384},{"d":"2026-10-26","o":237000,"h":256000,"l":232500,"c":251500,"f":-25891,"g":70443},{"d":"2026-10-27","o":246500,"h":254000,"l":244000,"c":253000,"f":-16243,"g":36901},{"d":"2026-10-28","o":253000,"h":284000,"l":250000,"c":274500,"f":40021,"g":51653},{"d":"2026-10-29","o":270000,"h":273500,"l":257000,"c":265000,"f":-22277,"g":17645},{"d":"2026-10-30","o":256500,"h":267000,"l":250000,"c":251500,"f":-22095,"g":3159},{"d":"2026-11-02","o":249000,"h":259500,"l":248500,"c":259500,"f":-27995,"g":11115},{"d":"2026-11-03","o":252000,"h":255500,"l":228500,"c":235500,"f":-32398,"g":-47820},{"d":"2026-11-04","o":235000,"h":238000,"l":215000,"c":234000,"f":10206,"g":-58685},{"d":"2026-11-05","o":231000,"h":234000,"l":215000,"c":219500,"f":-15827,"g":4654},{"d":"2026-11-06","o":197000,"h":232500,"l":195000,"c":227000,"f":-16867,"g":45977},{"d":"2026-11-09","o":213000,"h":218000,"l":200000,"c":203000,"f":-26732,"g":-14664},{"d":"2026-11-10","o":216500,"h":223000,"l":210500,"c":217500,"f":25908,"g":12008},{"d":"2026-11-11","o":225500,"h":244500,"l":223000,"c":243500,"f":3584,"g":47225},{"d":"2026-11-12","o":238000,"h":250500,"l":235000,"c":238500,"f":15821,"g":8913},{"d":"2026-11-13","o":245500,"h":259000,"l":240500,"c":248000,"f":8005,"g":22343},{"d":"2026-11-16","o":252000,"h":254000,"l":228000,"c":229000,"f":-26898,"g":-10771},{"d":"2026-11-17","o":224500,"h":226500,"l":204000,"c":210500,"f":-50972,"g":-28188},{"d":"2026-11-18","o":214500,"h":243500,"l":212000,"c":242000,"f":51210,"g":65494},{"d":"2026-11-19","o":239000,"h":255000,"l":231500,"c":251000,"f":-17351,"g":56939},{"d":"2026-11-20","o":247500,"h":257000,"l":231000,"c":233500,"f":-35191,"g":-10729},{"d":"2026-11-23","o":229500,"h":254000,"l":223000,"c":249500,"f":-18439,"g":89669},{"d":"2026-11-24","o":260500,"h":300000,"l":256500,"c":281500,"f":53420,"g":178534},{"d":"2026-11-25","o":292000,"h":299500,"l":280500,"c":283000,"f":-25400,"g":14807},{"d":"2026-11-26","o":290500,"h":299500,"l":279000,"c":285000,"f":-37634,"g":13076},{"d":"2026-11-27","o":294500,"h":306000,"l":292500,"c":304000,"f":29897,"g":96772},{"d":"2026-11-30","o":316000,"h":316000,"l":299000,"c":304000,"f":-17628,"g":-41791},{"d":"2026-12-01","o":296000,"h":310000,"l":293000,"c":304500,"f":82768,"g":-69382},{"d":"2026-12-02","o":304500,"h":313000,"l":287500,"c":289000,"f":70744,"g":-43852},{"d":"2026-12-03","o":293500,"h":303000,"l":291500,"c":301500,"f":15410,"g":-16452},{"d":"2026-12-04","o":300000,"h":300500,"l":262000,"c":269500,"f":54763,"g":-188393},{"d":"2026-12-07","o":273000,"h":280000,"l":263000,"c":270500,"f":474,"g":-16954},{"d":"2026-12-08","o":265500,"h":282500,"l":261000,"c":280000,"f":-3377,"g":14106},{"d":"2026-12-09","o":283000,"h":295000,"l":279000,"c":284000,"f":2771,"g":29353},{"d":"2026-12-10","o":294000,"h":299500,"l":275500,"c":285000,"f":-4697,"g":-62490},{"d":"2026-12-11","o":273500,"h":298000,"l":272000,"c":296000,"f":7882,"g":115096},{"d":"2026-12-14","o":300000,"h":305000,"l":282000,"c":287000,"f":-95861,"g":-26442},{"d":"2026-12-15","o":289500,"h":290000,"l":275000,"c":289000,"f":-13046,"g":-18745}],"000660":[{"d":"2026-09-17","o":1770000,"h":1785000,"l":1735000,"c":1766000,"f":-701796,"g":-53596},{"d":"2026-09-18","o":1810000,"h":1857000,"l":1805000,"c":1849000,"f":723470,"g":160742},{"d":"2026-09-21","o":1872000,"h":1888000,"l":1847000,"c":1879000,"f":-360986,"g":96093},{"d":"2026-09-22","o":1909000,"h":1935000,"l":1807000,"c":1841000,"f":-217556,"g":-159679},{"d":"2026-09-23","o":1899000,"h":1900000,"l":1836000,"c":1863000,"f":-636435,"g":122948},{"d":"2026-09-28","o":1825000,"h":1840000,"l":1755000,"c":1761000,"f":-988534,"g":-274871},{"d":"2026-09-29","o":1755000,"h":1790000,"l":1736000,"c":1790000,"f":-885722,"g":42641},{"d":"2026-09-30","o":1789000,"h":1824000,"l":1773000,"c":1783000,"f":-342688,"g":-135488},{"d":"2026-10-01","o":1762000,"h":1833000,"l":1749000,"c":1828000,"f":-124087,"g":24251},{"d":"2026-10-02","o":1830000,"h":1855000,"l":1825000,"c":1842000,"f":-115492,"g":76049},{"d":"2026-10-06","o":1835000,"h":1837000,"l":1771000,"c":1784000,"f":-784946,"g":-145641},{"d":"2026-10-07","o":1728000,"h":1779000,"l":1713000,"c":1715000,"f":-787785,"g":-107621},{"d":"2026-10-08","o":1722000,"h":1759000,"l":1680000,"c":1686000,"f":-513008,"g":-22595},{"d":"2026-10-12","o":1640000,"h":1653000,"l":1597000,"c":1605000,"f":-618288,"g":121438},{"d":"2026-10-13","o":1538000,"h":1554000,"l":1425000,"c":1456000,"f":-1613929,"g":414821},{"d":"2026-10-14","o":1458000,"h":1497000,"l":1402000,"c":1425000,"f":-487662,"g":123833},{"d":"2026-10-15","o":1304000,"h":1332000,"l":1237000,"c":1238000,"f":-929630,"g":60585},{"d":"2026-10-16","o":1290000,"h":1325000,"l":1247000,"c":1265000,"f":-64646,"g":-293215},{"d":"2026-10-19","o":1212000,"h":1309000,"l":1208000,"c":1304000,"f":-140774,"g":-197986},{"d":"2026-10-20","o":1265000,"h":1267000,"l":1183000,"c":1190000,"f":-288990,"g":-126084},{"d":"2026-10-21","o":1260000,"h":1329000,"l":1254000,"c":1288000,"f":150127,"g":-16885},{"d":"2026-10-22","o":1273000,"h":1297000,"l":1204000,"c":1234000,"f":25304,"g":-210451},{"d":"2026-10-23","o":1200000,"h":1284000,"l":1171000,"c":1263000,"f":-470048,"g":483193},{"d":"2026-10-26","o":1279000,"h":1315000,"l":1267000,"c":1290000,"f":-310340,"g":236302},{"d":"2026-10-27","o":1346000,"h":1381000,"l":1336000,"c":1374000,"f":-51049,"g":113396},{"d":"2026-10-28","o":1390000,"h":1510000,"l":1358000,"c":1508000,"f":258356,"g":149385},{"d":"2026-10-29","o":1511000,"h":1587000,"l":1479000,"c":1516000,"f":295478,"g":-167108},{"d":"2026-10-30","o":1444000,"h":1449000,"l":1381000,"c":1391000,"f":-300349,"g":-131567},{"d":"2026-11-02","o":1402000,"h":1498000,"l":1389000,"c":1480000,"f":-160311,"g":171970},{"d":"2026-11-03","o":1410000,"h":1433000,"l":1379000,"c":1414000,"f":-454726,"g":-192661},{"d":"2026-11-04","o":1458000,"h":1476000,"l":1303000,"c":1420000,"f":-835459,"g":197941},{"d":"2026-11-05","o":1320000,"h":1320000,"l":1250000,"c":1262000,"f":-1179521,"g":233663},{"d":"2026-11-06","o":1089000,"h":1217000,"l":1089000,"c":1176000,"f":-1648774,"g":750574},{"d":"2026-11-09","o":1130000,"h":1193000,"l":1105000,"c":1115000,"f":993,"g":-20869},{"d":"2026-11-10","o":1214000,"h":1242000,"l":1190000,"c":1198000,"f":104098,"g":-10640},{"d":"2026-11-11","o":1206000,"h":1294000,"l":1193000,"c":1291000,"f":98654,"g":-152520},{"d":"2026-11-12","o":1280000,"h":1310000,"l":1240000,"c":1241000,"f":-685802,"g":393605},{"d":"2026-11-13","o":1292000,"h":1317000,"l":1201000,"c":1233000,"f":-370341,"g":24207},{"d":"2026-11-16","o":1216000,"h":1222000,"l":1113000,"c":1118000,"f":-159701,"g":-694134},{"d":"2026-11-17","o":1098000,"h":1150000,"l":1092000,"c":1100000,"f":-399323,"g":130072},{"d":"2026-11-18","o":1154000,"h":1173000,"l":1108000,"c":1164000,"f":-42531,"g":27949},{"d":"2026-11-19","o":1154000,"h":1192000,"l":1115000,"c":1190000,"f":-49813,"g":-125618},{"d":"2026-11-20","o":1117000,"h":1124000,"l":1092000,"c":1100000,"f":-167982,"g":-235664},{"d":"2026-11-23","o":1079000,"h":1108000,"l":1044000,"c":1101000,"f":-168180,"g":-27323},{"d":"2026-11-24","o":1212000,"h":1212000,"l":1108000,"c":1113000,"f":-118990,"g":-844},{"d":"2026-11-25","o":1094000,"h":1097000,"l":1003000,"c":1014000,"f":-496448,"g":-13339},{"d":"2026-11-26","o":1053000,"h":1098000,"l":1041000,"c":1055000,"f":296355,"g":-67805},{"d":"2026-11-27","o":1040000,"h":1117000,"l":1022000,"c":1111000,"f":367865,"g":-240971},{"d":"2026-11-30","o":1165000,"h":1250000,"l":1153000,"c":1249000,"f":1194497,"g":-737277},{"d":"2026-12-01","o":1275000,"h":1329000,"l":1236000,"c":1286000,"f":115734,"g":-459637},{"d":"2026-12-02","o":1304000,"h":1332000,"l":1260000,"c":1265000,"f":282398,"g":-540347},{"d":"2026-12-03","o":1286000,"h":1364000,"l":1279000,"c":1332000,"f":-57738,"g":-48285},{"d":"2026-12-04","o":1387000,"h":1431000,"l":1245000,"c":1268000,"f":-620930,"g":57172},{"d":"2026-12-07","o":1280000,"h":1285000,"l":1207000,"c":1227000,"f":-280069,"g":-379567},{"d":"2026-12-08","o":1190000,"h":1273000,"l":1185000,"c":1261000,"f":-417747,"g":-76265},{"d":"2026-12-09","o":1238000,"h":1255000,"l":1226000,"c":1232000,"f":-527278,"g":-234521},{"d":"2026-12-10","o":1298000,"h":1312000,"l":1250000,"c":1253000,"f":-410549,"g":84115},{"d":"2026-12-11","o":1189000,"h":1198000,"l":1163000,"c":1194000,"f":-803531,"g":-201753},{"d":"2026-12-14","o":1202000,"h":1223000,"l":1184000,"c":1187000,"f":89985,"g":-279232},{"d":"2026-12-15","o":1191000,"h":1192000,"l":1115000,"c":1150000,"f":-738994,"g":-186972}],"056080":[{"d":"2026-09-17","o":11620,"h":12380,"l":11490,"c":11820,"f":636474,"g":205703},{"d":"2026-09-18","o":11950,"h":12950,"l":11950,"c":12640,"f":-13970,"g":81969},{"d":"2026-09-21","o":12510,"h":13000,"l":11860,"c":12950,"f":-135449,"g":98984},{"d":"2026-09-22","o":12970,"h":12970,"l":11680,"c":12310,"f":-139108,"g":-25103},{"d":"2026-09-23","o":12530,"h":12780,"l":11900,"c":12090,"f":-127300,"g":-13954},{"d":"2026-09-28","o":12000,"h":12330,"l":11680,"c":11890,"f":-2489,"g":-25880},{"d":"2026-09-29","o":11830,"h":11830,"l":11400,"c":11610,"f":-45534,"g":-38706},{"d":"2026-09-30","o":11600,"h":11830,"l":11520,"c":11650,"f":30396,"g":-45645},{"d":"2026-10-01","o":11650,"h":12240,"l":11440,"c":12230,"f":163778,"g":-81081},{"d":"2026-10-02","o":12150,"h":12700,"l":12000,"c":12680,"f":56364,"g":10765},{"d":"2026-10-06","o":12820,"h":13250,"l":12660,"c":13060,"f":737043,"g":268326},{"d":"2026-10-07","o":12890,"h":13200,"l":12210,"c":12320,"f":-130137,"g":-20908},{"d":"2026-10-08","o":12230,"h":12790,"l":11560,"c":12690,"f":-467527,"g":467305},{"d":"2026-10-12","o":12420,"h":12520,"l":10740,"c":10860,"f":-396785,"g":-20137},{"d":"2026-10-13","o":10540,"h":10540,"l":9870,"c":10250,"f":-58670,"g":17258},{"d":"2026-10-14","o":10100,"h":10370,"l":9950,"c":10130,"f":2902,"g":-19316},{"d":"2026-10-15","o":9510,"h":9810,"l":9000,"c":9040,"f":-21531,"g":14696},{"d":"2026-10-16","o":9300,"h":10110,"l":9240,"c":9960,"f":22065,"g":7881},{"d":"2026-10-19","o":9730,"h":10640,"l":9600,"c":10640,"f":25608,"g":14382},{"d":"2026-10-20","o":10600,"h":10920,"l":9940,"c":10050,"f":-13020,"g":1732},{"d":"2026-10-21","o":10260,"h":10350,"l":9870,"c":10090,"f":-10003,"g":-1177},{"d":"2026-10-22","o":10130,"h":10250,"l":9680,"c":9970,"f":-16188,"g":5704},{"d":"2026-10-23","o":9780,"h":10050,"l":9330,"c":9950,"f":8841,"g":-851},{"d":"2026-10-26","o":9710,"h":10200,"l":9640,"c":9850,"f":-17803,"g":7787},{"d":"2026-10-27","o":9880,"h":10060,"l":9580,"c":9710,"f":-22796,"g":-10015},{"d":"2026-10-28","o":9780,"h":10400,"l":9730,"c":10240,"f":50713,"g":-7627},{"d":"2026-10-29","o":10180,"h":10220,"l":9780,"c":9910,"f":13182,"g":-9007},{"d":"2026-10-30","o":9700,"h":9900,"l":9500,"c":9590,"f":-19331,"g":10407},{"d":"2026-11-02","o":9500,"h":9730,"l":9420,"c":9540,"f":-44615,"g":6798},{"d":"2026-11-03","o":9400,"h":9400,"l":8850,"c":8970,"f":-72843,"g":-25212},{"d":"2026-11-04","o":9150,"h":9230,"l":8530,"c":8990,"f":724,"g":-11515},{"d":"2026-11-05","o":8990,"h":9110,"l":8410,"c":8500,"f":23148,"g":-21100},{"d":"2026-11-06","o":7950,"h":8470,"l":7790,"c":8330,"f":11029,"g":10675},{"d":"2026-11-09","o":8100,"h":8200,"l":7780,"c":7860,"f":8932,"g":-21548},{"d":"2026-11-10","o":8080,"h":8740,"l":8080,"c":8640,"f":72964,"g":6564},{"d":"2026-11-11","o":8610,"h":9030,"l":8600,"c":9020,"f":45015,"g":-29741},{"d":"2026-11-12","o":9000,"h":9000,"l":8120,"c":8450,"f":-31409,"g":-40825},{"d":"2026-11-13","o":8680,"h":9310,"l":8650,"c":8880,"f":91776,"g":-22031},{"d":"2026-11-16","o":8880,"h":9070,"l":7990,"c":8300,"f":-36927,"g":-8510},{"d":"2026-11-17","o":8100,"h":8300,"l":7580,"c":7870,"f":-53668,"g":12634},{"d":"2026-11-18","o":7980,"h":8420,"l":7960,"c":8360,"f":38949,"g":-35435},{"d":"2026-11-19","o":8230,"h":8360,"l":7750,"c":8280,"f":820607,"g":515703},{"d":"2026-11-20","o":7900,"h":8110,"l":7530,"c":7600,"f":-107983,"g":-10371},{"d":"2026-11-23","o":7490,"h":8160,"l":7300,"c":8010,"f":-161613,"g":90039},{"d":"2026-11-24","o":8100,"h":10150,"l":7920,"c":8870,"f":-246103,"g":-86193},{"d":"2026-11-25","o":9290,"h":9470,"l":8580,"c":8650,"f":-4745,"g":-26927},{"d":"2026-11-26","o":8910,"h":9530,"l":8710,"c":9030,"f":-92321,"g":82198},{"d":"2026-11-27","o":9190,"h":10590,"l":9190,"c":10050,"f":-125180,"g":109158},{"d":"2026-11-30","o":10700,"h":11020,"l":10070,"c":10300,"f":-305870,"g":60688},{"d":"2026-12-01","o":10070,"h":11380,"l":9800,"c":10340,"f":-84483,"g":-57475},{"d":"2026-12-02","o":10310,"h":10650,"l":9600,"c":9680,"f":-32384,"g":-93949},{"d":"2026-12-03","o":9760,"h":10460,"l":9660,"c":10170,"f":45466,"g":11143},{"d":"2026-12-04","o":10180,"h":10180,"l":9370,"c":9490,"f":32610,"g":-72710},{"d":"2026-12-07","o":9610,"h":9830,"l":9180,"c":9290,"f":-52963,"g":-6012},{"d":"2026-12-08","o":9250,"h":9800,"l":8950,"c":9520,"f":-37351,"g":-7203},{"d":"2026-12-09","o":9660,"h":10080,"l":9300,"c":9840,"f":16089,"g":27251},{"d":"2026-12-10","o":10000,"h":10500,"l":9270,"c":9690,"f":866980,"g":-1195065},{"d":"2026-12-11","o":9370,"h":9915,"l":9100,"c":9580,"f":-129336,"g":71427},{"d":"2026-12-14","o":9750,"h":9940,"l":9120,"c":9250,"f":780765,"g":307419},{"d":"2026-12-15","o":9270,"h":9350,"l":8700,"c":9210,"f":-154832,"g":-19912}],"247540":[{"d":"2026-09-17","o":104600,"h":105300,"l":102200,"c":103900,"f":-9957,"g":-69473},{"d":"2026-09-18","o":104800,"h":108600,"l":103600,"c":105300,"f":71451,"g":-15651},{"d":"2026-09-21","o":105300,"h":105500,"l":102500,"c":103900,"f":-35597,"g":-31610},{"d":"2026-09-22","o":104700,"h":106200,"l":103400,"c":104600,"f":109089,"g":-96246},{"d":"2026-09-23","o":104400,"h":107600,"l":104200,"c":105500,"f":101132,"g":-70427},{"d":"2026-09-28","o":104500,"h":113500,"l":102900,"c":110500,"f":72839,"g":108880},{"d":"2026-09-29","o":109500,"h":110100,"l":104600,"c":106900,"f":-105786,"g":-26700},{"d":"2026-09-30","o":107800,"h":109900,"l":107500,"c":109000,"f":22169,"g":2245},{"d":"2026-10-01","o":108100,"h":114900,"l":107500,"c":113800,"f":60352,"g":85973},{"d":"2026-10-02","o":114000,"h":117800,"l":113100,"c":115600,"f":46976,"g":-58895},{"d":"2026-10-06","o":117200,"h":130700,"l":116800,"c":130600,"f":60730,"g":95683},{"d":"2026-10-07","o":129800,"h":130600,"l":124000,"c":124400,"f":-34658,"g":-30806},{"d":"2026-10-08","o":129100,"h":130700,"l":124000,"c":126500,"f":-104306,"g":32852},{"d":"2026-10-12","o":128800,"h":129500,"l":115000,"c":115800,"f":-48991,"g":-81928},{"d":"2026-10-13","o":113500,"h":114100,"l":104800,"c":113100,"f":-115426,"g":10329},{"d":"2026-10-14","o":112100,"h":118100,"l":111100,"c":115300,"f":19387,"g":-1740},{"d":"2026-10-15","o":109500,"h":109600,"l":102600,"c":102700,"f":-85375,"g":-11525},{"d":"2026-10-16","o":106400,"h":110400,"l":103100,"c":106500,"f":65385,"g":-2559},{"d":"2026-10-19","o":105400,"h":115900,"l":102600,"c":115600,"f":-19477,"g":120161},{"d":"2026-10-20","o":113100,"h":115600,"l":104900,"c":105300,"f":-63489,"g":-124557},{"d":"2026-10-21","o":108400,"h":111000,"l":106400,"c":107900,"f":56869,"g":-26275},{"d":"2026-10-22","o":106900,"h":107100,"l":97200,"c":98800,"f":-304921,"g":-133145},{"d":"2026-10-23","o":97100,"h":97100,"l":91300,"c":92800,"f":-112386,"g":-33144},{"d":"2026-10-26","o":90800,"h":93000,"l":89000,"c":90000,"f":-14212,"g":-57729},{"d":"2026-10-27","o":92000,"h":97600,"l":90600,"c":95400,"f":47904,"g":37175},{"d":"2026-10-28","o":95800,"h":99400,"l":94800,"c":97300,"f":-32179,"g":11092},{"d":"2026-10-29","o":96100,"h":97100,"l":90600,"c":92100,"f":54787,"g":-142399},{"d":"2026-10-30","o":90000,"h":92400,"l":89400,"c":89800,"f":10369,"g":-42190},{"d":"2026-11-02","o":89900,"h":92500,"l":88600,"c":92500,"f":-49935,"g":14710},{"d":"2026-11-03","o":91700,"h":92600,"l":87000,"c":88600,"f":-116826,"g":-49166},{"d":"2026-11-04","o":89300,"h":98000,"l":84300,"c":97300,"f":-30827,"g":191900},{"d":"2026-11-05","o":97000,"h":97100,"l":87700,"c":90300,"f":-126888,"g":4224},{"d":"2026-11-06","o":82700,"h":88000,"l":80400,"c":84500,"f":-149420,"g":71444},{"d":"2026-11-09","o":82200,"h":82500,"l":75200,"c":75800,"f":-64027,"g":-88265},{"d":"2026-11-10","o":78000,"h":83700,"l":77800,"c":81200,"f":-20215,"g":153501},{"d":"2026-11-11","o":81300,"h":92500,"l":81200,"c":92200,"f":40275,"g":207174},{"d":"2026-11-12","o":90700,"h":91600,"l":87300,"c":89100,"f":-223979,"g":161536},{"d":"2026-11-13","o":90700,"h":96400,"l":90100,"c":91700,"f":32395,"g":-2393},{"d":"2026-11-16","o":92600,"h":95300,"l":85700,"c":86500,"f":-92060,"g":10732},{"d":"2026-11-17","o":86000,"h":88400,"l":84000,"c":84700,"f":-47693,"g":46942},{"d":"2026-11-18","o":86200,"h":87200,"l":82200,"c":86600,"f":-64906,"g":52073},{"d":"2026-11-19","o":86400,"h":87000,"l":82700,"c":86900,"f":-16432,"g":24324},{"d":"2026-11-20","o":83100,"h":83900,"l":81000,"c":81700,"f":11913,"g":-26876},{"d":"2026-11-23","o":82700,"h":83800,"l":78300,"c":80400,"f":-3405,"g":16001},{"d":"2026-11-24","o":81900,"h":89500,"l":81900,"c":85100,"f":56078,"g":80684},{"d":"2026-11-25","o":85100,"h":87000,"l":82900,"c":83200,"f":-33561,"g":26568},{"d":"2026-11-26","o":85700,"h":89100,"l":80500,"c":82200,"f":-109176,"g":26952},{"d":"2026-11-27","o":82700,"h":93000,"l":82600,"c":91900,"f":36327,"g":226585},{"d":"2026-11-30","o":94400,"h":97200,"l":92900,"c":95300,"f":-42938,"g":47256},{"d":"2026-12-01","o":94600,"h":97400,"l":92200,"c":94500,"f":38762,"g":-53907},{"d":"2026-12-02","o":95100,"h":96700,"l":90500,"c":91000,"f":29298,"g":-102532},{"d":"2026-12-03","o":92600,"h":95600,"l":92000,"c":95200,"f":25540,"g":37173},{"d":"2026-12-04","o":95500,"h":96500,"l":88200,"c":90000,"f":15403,"g":-105320},{"d":"2026-12-07","o":89900,"h":91100,"l":85400,"c":87800,"f":-31030,"g":-54876},{"d":"2026-12-08","o":85000,"h":97500,"l":85000,"c":97000,"f":73502,"g":138600},{"d":"2026-12-09","o":96000,"h":101900,"l":94100,"c":96900,"f":2234,"g":51068},{"d":"2026-12-10","o":99000,"h":102500,"l":96500,"c":98500,"f":193792,"g":-210983},{"d":"2026-12-11","o":94800,"h":98100,"l":93100,"c":95200,"f":-26180,"g":-58703},{"d":"2026-12-14","o":95300,"h":100300,"l":95000,"c":98300,"f":-31721,"g":87474},{"d":"2026-12-15","o":98000,"h":98500,"l":92500,"c":95800,"f":-69124,"g":-62174}],"373220":[{"d":"2026-09-17","o":367500,"h":367500,"l":361000,"c":367000,"f":-30046,"g":46823},{"d":"2026-09-18","o":370500,"h":371500,"l":362000,"c":363500,"f":16885,"g":723},{"d":"2026-09-21","o":365000,"h":365500,"l":351500,"c":355500,"f":-13060,"g":-78773},{"d":"2026-09-22","o":358000,"h":359500,"l":348000,"c":352000,"f":-31435,"g":-55301},{"d":"2026-09-23","o":353500,"h":359000,"l":349500,"c":352000,"f":8538,"g":10657},{"d":"2026-09-28","o":352000,"h":368000,"l":350500,"c":360500,"f":67811,"g":59943},{"d":"2026-09-29","o":359000,"h":359000,"l":348500,"c":353500,"f":-46140,"g":-21187},{"d":"2026-09-30","o":354000,"h":357500,"l":351500,"c":355500,"f":-1834,"g":15357},{"d":"2026-10-01","o":355000,"h":362000,"l":352000,"c":360000,"f":-3803,"g":46121},{"d":"2026-10-02","o":360500,"h":372000,"l":357500,"c":369000,"f":17755,"g":77482},{"d":"2026-10-06","o":372000,"h":391000,"l":367500,"c":388500,"f":-1550,"g":159325},{"d":"2026-10-07","o":385500,"h":395000,"l":378000,"c":387000,"f":24592,"g":62307},{"d":"2026-10-08","o":401000,"h":418000,"l":397000,"c":403000,"f":119477,"g":-8534},{"d":"2026-10-12","o":410000,"h":423000,"l":391500,"c":396500,"f":-66877,"g":60911},{"d":"2026-10-13","o":392000,"h":413000,"l":377000,"c":412500,"f":-181885,"g":225624},{"d":"2026-10-14","o":410500,"h":428000,"l":409000,"c":420000,"f":-47747,"g":207907},{"d":"2026-10-15","o":407000,"h":412000,"l":390500,"c":393000,"f":-32390,"g":17863},{"d":"2026-10-16","o":404000,"h":411000,"l":397000,"c":403500,"f":15033,"g":16714},{"d":"2026-10-19","o":397000,"h":433000,"l":394000,"c":428500,"f":-141002,"g":309604},{"d":"2026-10-20","o":425500,"h":432000,"l":406000,"c":411500,"f":-4794,"g":7695},{"d":"2026-10-21","o":417000,"h":420000,"l":404500,"c":412500,"f":17577,"g":-24566},{"d":"2026-10-22","o":407500,"h":409000,"l":386500,"c":391500,"f":34875,"g":-38391},{"d":"2026-10-23","o":386500,"h":387500,"l":373500,"c":381500,"f":19978,"g":-15507},{"d":"2026-10-26","o":379500,"h":386500,"l":370500,"c":376500,"f":-51,"g":-8626},{"d":"2026-10-27","o":381000,"h":392500,"l":378000,"c":385500,"f":-22822,"g":45789},{"d":"2026-10-28","o":384000,"h":394500,"l":368500,"c":373500,"f":-94411,"g":73959},{"d":"2026-10-29","o":380000,"h":380000,"l":350500,"c":355000,"f":97514,"g":-221279},{"d":"2026-10-30","o":349000,"h":364500,"l":346500,"c":352500,"f":-19025,"g":58592},{"d":"2026-11-02","o":355000,"h":365000,"l":349500,"c":357500,"f":-57795,"g":42095},{"d":"2026-11-03","o":356000,"h":361000,"l":335500,"c":343000,"f":-43164,"g":-7401},{"d":"2026-11-04","o":339000,"h":359000,"l":314500,"c":358000,"f":-94941,"g":35682},{"d":"2026-11-05","o":355500,"h":357500,"l":339000,"c":347500,"f":1342,"g":39870},{"d":"2026-11-06","o":335000,"h":348500,"l":329000,"c":338000,"f":4637,"g":-51},{"d":"2026-11-09","o":333500,"h":337000,"l":314000,"c":318000,"f":7747,"g":-29053},{"d":"2026-11-10","o":326000,"h":334500,"l":325500,"c":328000,"f":-51486,"g":73354},{"d":"2026-11-11","o":328500,"h":336500,"l":327000,"c":336500,"f":-32843,"g":29444},{"d":"2026-11-12","o":332500,"h":335500,"l":323500,"c":327500,"f":6731,"g":-21583},{"d":"2026-11-13","o":329500,"h":336500,"l":322000,"c":324500,"f":10338,"g":-13217},{"d":"2026-11-16","o":325500,"h":332500,"l":316000,"c":318000,"f":-2928,"g":-6299},{"d":"2026-11-17","o":315000,"h":321000,"l":303000,"c":304500,"f":252,"g":-28301},{"d":"2026-11-18","o":309000,"h":313500,"l":298000,"c":307000,"f":43647,"g":-46337},{"d":"2026-11-19","o":305500,"h":310000,"l":296000,"c":303500,"f":33665,"g":-60398},{"d":"2026-11-20","o":293000,"h":304000,"l":292000,"c":297500,"f":25500,"g":-3557},{"d":"2026-11-23","o":294000,"h":298500,"l":286000,"c":293000,"f":-23880,"g":25018},{"d":"2026-11-24","o":298000,"h":316500,"l":297500,"c":304500,"f":-27962,"g":89139},{"d":"2026-11-25","o":305500,"h":315500,"l":303000,"c":304500,"f":3028,"g":1432929},{"d":"2026-11-26","o":309000,"h":319000,"l":301000,"c":304000,"f":-23077,"g":7563},{"d":"2026-11-27","o":304000,"h":317500,"l":304000,"c":316000,"f":10834,"g":17985},{"d":"2026-11-30","o":317000,"h":323000,"l":316000,"c":322000,"f":-19807,"g":18345},{"d":"2026-12-01","o":322000,"h":327000,"l":320500,"c":324500,"f":5252,"g":12905},{"d":"2026-12-02","o":325500,"h":328000,"l":316500,"c":318500,"f":9267,"g":-11745},{"d":"2026-12-03","o":323000,"h":328500,"l":320500,"c":325500,"f":-7317,"g":7057},{"d":"2026-12-04","o":327000,"h":328000,"l":308500,"c":313000,"f":25693,"g":-20787},{"d":"2026-12-07","o":312500,"h":317000,"l":293500,"c":304500,"f":60414,"g":-80478},{"d":"2026-12-08","o":299500,"h":328000,"l":297000,"c":324500,"f":-20736,"g":78865},{"d":"2026-12-09","o":323000,"h":339000,"l":318000,"c":331500,"f":-29450,"g":83291},{"d":"2026-12-10","o":334500,"h":345000,"l":334000,"c":338000,"f":18152,"g":17634},{"d":"2026-12-11","o":334500,"h":342500,"l":328500,"c":335000,"f":37418,"g":-40000},{"d":"2026-12-14","o":333000,"h":348500,"l":332500,"c":343000,"f":-41502,"g":79610},{"d":"2026-12-15","o":340500,"h":349000,"l":340000,"c":346500,"f":-17723,"g":31280}],"005490":[{"d":"2026-09-17","o":327000,"h":329500,"l":325000,"c":328000,"f":-2782,"g":-3335},{"d":"2026-09-18","o":329500,"h":331000,"l":323000,"c":325500,"f":-38812,"g":8210},{"d":"2026-09-21","o":325500,"h":327500,"l":316000,"c":319500,"f":-29843,"g":-10996},{"d":"2026-09-22","o":320000,"h":321500,"l":316000,"c":317500,"f":-5560,"g":-30512},{"d":"2026-09-23","o":319000,"h":320000,"l":309000,"c":311500,"f":-31460,"g":-45953},{"d":"2026-09-28","o":310500,"h":318000,"l":308500,"c":313500,"f":21924,"g":15546},{"d":"2026-09-29","o":313500,"h":313500,"l":302500,"c":306500,"f":-44963,"g":-33962},{"d":"2026-09-30","o":306500,"h":310000,"l":304500,"c":306500,"f":-1940,"g":-10756},{"d":"2026-10-01","o":308500,"h":311500,"l":304000,"c":307500,"f":-61232,"g":-7150},{"d":"2026-10-02","o":306500,"h":312000,"l":304500,"c":311500,"f":-30818,"g":13794},{"d":"2026-10-06","o":314000,"h":319500,"l":310500,"c":319000,"f":-11296,"g":8647},{"d":"2026-10-07","o":315000,"h":315500,"l":307000,"c":308000,"f":-69904,"g":-39966},{"d":"2026-10-08","o":308500,"h":314500,"l":305000,"c":305500,"f":-12511,"g":17313},{"d":"2026-10-12","o":309000,"h":314500,"l":297500,"c":298000,"f":-38587,"g":30556},{"d":"2026-10-13","o":294500,"h":300000,"l":283000,"c":298500,"f":-91325,"g":79977},{"d":"2026-10-14","o":301500,"h":312000,"l":301500,"c":308000,"f":20316,"g":48887},{"d":"2026-10-15","o":305000,"h":306000,"l":286500,"c":288500,"f":-9122,"g":-3622},{"d":"2026-10-16","o":295000,"h":303000,"l":293500,"c":297000,"f":63506,"g":-24643},{"d":"2026-10-19","o":290500,"h":315000,"l":289000,"c":311000,"f":-1078,"g":91306},{"d":"2026-10-20","o":308000,"h":317500,"l":299000,"c":299500,"f":-2096,"g":-3824},{"d":"2026-10-21","o":306000,"h":307000,"l":297000,"c":301500,"f":8454,"g":-33622},{"d":"2026-10-22","o":297000,"h":297500,"l":285000,"c":286000,"f":-26934,"g":-69158},{"d":"2026-10-23","o":278500,"h":280000,"l":272000,"c":275500,"f":-45970,"g":-46305},{"d":"2026-10-26","o":270000,"h":275500,"l":263500,"c":270000,"f":15929,"g":-10320},{"d":"2026-10-27","o":272000,"h":278500,"l":270000,"c":276500,"f":16577,"g":2805},{"d":"2026-10-28","o":279500,"h":285000,"l":277500,"c":282000,"f":7526,"g":14814},{"d":"2026-10-29","o":278500,"h":282500,"l":271500,"c":275500,"f":32411,"g":-11301},{"d":"2026-10-30","o":272500,"h":276500,"l":270000,"c":271500,"f":-13144,"g":9500},{"d":"2026-11-02","o":269500,"h":289000,"l":268000,"c":284500,"f":-26,"g":24178},{"d":"2026-11-03","o":281000,"h":285000,"l":265000,"c":268500,"f":-87369,"g":-86393},{"d":"2026-11-04","o":268000,"h":278000,"l":258000,"c":278000,"f":-4828,"g":42474},{"d":"2026-11-05","o":277500,"h":281500,"l":271000,"c":274000,"f":-2364,"g":28755},{"d":"2026-11-06","o":258500,"h":271500,"l":255000,"c":266500,"f":30790,"g":-4729},{"d":"2026-11-09","o":262500,"h":268000,"l":255500,"c":258000,"f":-4364,"g":-9614},{"d":"2026-11-10","o":266000,"h":273000,"l":266000,"c":269500,"f":24541,"g":16429},{"d":"2026-11-11","o":270000,"h":277000,"l":270000,"c":276500,"f":-731,"g":8815},{"d":"2026-11-12","o":275000,"h":277000,"l":270000,"c":276000,"f":-58345,"g":27484},{"d":"2026-11-13","o":275500,"h":281000,"l":272500,"c":275000,"f":-11847,"g":26151},{"d":"2026-11-16","o":275500,"h":277500,"l":265000,"c":267500,"f":-25274,"g":13019},{"d":"2026-11-17","o":264500,"h":267500,"l":260000,"c":260500,"f":-23170,"g":-4614},{"d":"2026-11-18","o":262000,"h":266500,"l":257500,"c":265000,"f":4316,"g":3482},{"d":"2026-11-19","o":262500,"h":265500,"l":256500,"c":261500,"f":4612,"g":-15863},{"d":"2026-11-20","o":253000,"h":257000,"l":250000,"c":252000,"f":-1015,"g":-29332},{"d":"2026-11-23","o":246000,"h":249000,"l":239500,"c":244500,"f":-15052,"g":-6230},{"d":"2026-11-24","o":245000,"h":257500,"l":245000,"c":250500,"f":21955,"g":36054},{"d":"2026-11-25","o":249500,"h":254500,"l":247500,"c":248500,"f":17523,"g":1849},{"d":"2026-11-26","o":253500,"h":258000,"l":247000,"c":249000,"f":-13030,"g":-3327},{"d":"2026-11-27","o":248000,"h":258500,"l":247500,"c":258000,"f":45800,"g":-1600},{"d":"2026-11-30","o":260000,"h":263000,"l":259000,"c":262000,"f":48269,"g":-61337},{"d":"2026-12-01","o":260000,"h":263000,"l":255500,"c":263000,"f":-14177,"g":-45538},{"d":"2026-12-02","o":265000,"h":269500,"l":258000,"c":259000,"f":6646,"g":-54933},{"d":"2026-12-03","o":260500,"h":272500,"l":260500,"c":268500,"f":-14268,"g":13973},{"d":"2026-12-04","o":270500,"h":274500,"l":259500,"c":262000,"f":-7132,"g":-7219},{"d":"2026-12-07","o":264500,"h":276000,"l":261000,"c":269000,"f":18423,"g":-31952},{"d":"2026-12-08","o":267000,"h":291500,"l":266500,"c":290500,"f":-35344,"g":152419},{"d":"2026-12-09","o":287000,"h":290000,"l":284500,"c":285500,"f":-42830,"g":3004},{"d":"2026-12-10","o":288500,"h":292500,"l":285000,"c":286500,"f":-58627,"g":18750},{"d":"2026-12-11","o":279000,"h":286000,"l":275500,"c":280500,"f":-63777,"g":5756},{"d":"2026-12-14","o":278500,"h":280500,"l":275000,"c":278000,"f":-79990,"g":5236},{"d":"2026-12-15","o":276500,"h":277500,"l":268500,"c":273500,"f":-82210,"g":29312}],"086520":[{"d":"2026-09-17","o":82700,"h":83600,"l":81900,"c":82600,"f":17011,"g":-10840},{"d":"2026-09-18","o":83500,"h":83900,"l":81100,"c":81600,"f":-150725,"g":-99482},{"d":"2026-09-21","o":81500,"h":81500,"l":79600,"c":80300,"f":-34657,"g":-154920},{"d":"2026-09-22","o":81000,"h":81700,"l":79900,"c":80200,"f":21102,"g":-4096},{"d":"2026-09-23","o":80600,"h":81500,"l":79200,"c":80100,"f":13043,"g":-38754},{"d":"2026-09-28","o":80000,"h":83000,"l":79100,"c":81300,"f":147080,"g":40216},{"d":"2026-09-29","o":81000,"h":81000,"l":77700,"c":79400,"f":-102217,"g":-175439},{"d":"2026-09-30","o":79700,"h":81600,"l":79600,"c":80100,"f":94009,"g":65305},{"d":"2026-10-01","o":80000,"h":85200,"l":79800,"c":84800,"f":236352,"g":213094},{"d":"2026-10-02","o":85200,"h":90400,"l":84900,"c":89100,"f":173595,"g":75592},{"d":"2026-10-06","o":89900,"h":96700,"l":89300,"c":95900,"f":250136,"g":128008},{"d":"2026-10-07","o":94700,"h":95000,"l":89700,"c":91000,"f":14665,"g":-30805},{"d":"2026-10-08","o":92500,"h":94300,"l":90000,"c":91200,"f":-124078,"g":20699},{"d":"2026-10-12","o":92000,"h":93400,"l":83500,"c":83900,"f":-122863,"g":-101143},{"d":"2026-10-13","o":81500,"h":86800,"l":78100,"c":85100,"f":-81196,"g":87517},{"d":"2026-10-14","o":84700,"h":89500,"l":84600,"c":87300,"f":14123,"g":-9246},{"d":"2026-10-15","o":84000,"h":84000,"l":78900,"c":78900,"f":-309399,"g":94818},{"d":"2026-10-16","o":81600,"h":83900,"l":79600,"c":81500,"f":40623,"g":36382},{"d":"2026-10-19","o":78300,"h":90400,"l":78100,"c":90100,"f":218101,"g":149016},{"d":"2026-10-20","o":88600,"h":90400,"l":82600,"c":82900,"f":-138372,"g":-123157},{"d":"2026-10-21","o":85200,"h":86700,"l":82200,"c":83900,"f":-115261,"g":7273},{"d":"2026-10-22","o":83300,"h":83900,"l":77000,"c":77900,"f":-236804,"g":-172172},{"d":"2026-10-23","o":75700,"h":77000,"l":72100,"c":72400,"f":-209643,"g":-38893},{"d":"2026-10-26","o":71100,"h":72500,"l":69500,"c":70600,"f":-22772,"g":-72237},{"d":"2026-10-27","o":72600,"h":76900,"l":71800,"c":75200,"f":54013,"g":72404},{"d":"2026-10-28","o":76300,"h":78800,"l":75000,"c":76900,"f":-118682,"g":54184},{"d":"2026-10-29","o":76100,"h":77400,"l":72100,"c":73600,"f":67108,"g":-147315},{"d":"2026-10-30","o":72100,"h":73700,"l":70800,"c":70800,"f":2749,"g":-30339},{"d":"2026-11-02","o":71500,"h":74300,"l":71000,"c":74000,"f":-64554,"g":96463},{"d":"2026-11-03","o":73200,"h":74200,"l":69800,"c":71300,"f":-139081,"g":-56381},{"d":"2026-11-04","o":72000,"h":78000,"l":68700,"c":77800,"f":-157079,"g":274288},{"d":"2026-11-05","o":77800,"h":78500,"l":70700,"c":71600,"f":-219237,"g":65515},{"d":"2026-11-06","o":66100,"h":69500,"l":65300,"c":67800,"f":-368812,"g":266094},{"d":"2026-11-09","o":64600,"h":65300,"l":59800,"c":60100,"f":-349983,"g":28555},{"d":"2026-11-10","o":62400,"h":67400,"l":62400,"c":65500,"f":98024,"g":250993},{"d":"2026-11-11","o":65600,"h":73500,"l":65600,"c":73400,"f":202108,"g":126115},{"d":"2026-11-12","o":72200,"h":73300,"l":69500,"c":71100,"f":-166722,"g":10898},{"d":"2026-11-13","o":72800,"h":76800,"l":72100,"c":73400,"f":-694,"g":36245},{"d":"2026-11-16","o":74100,"h":75800,"l":69100,"c":69100,"f":-40538,"g":-50416},{"d":"2026-11-17","o":69900,"h":71300,"l":67100,"c":67400,"f":-95913,"g":19134},{"d":"2026-11-18","o":69000,"h":70300,"l":65700,"c":69400,"f":-71977,"g":91025},{"d":"2026-11-19","o":69000,"h":69700,"l":66200,"c":69300,"f":-9499,"g":4968},{"d":"2026-11-20","o":66500,"h":67100,"l":64500,"c":64500,"f":-27100,"g":-34932},{"d":"2026-11-23","o":64700,"h":65800,"l":61500,"c":64100,"f":-62798,"g":87374},{"d":"2026-11-24","o":65200,"h":70700,"l":65000,"c":67300,"f":142075,"g":221770},{"d":"2026-11-25","o":67300,"h":68900,"l":64900,"c":65100,"f":-42903,"g":36084},{"d":"2026-11-26","o":68200,"h":70000,"l":63800,"c":64900,"f":-231056,"g":50088},{"d":"2026-11-27","o":65100,"h":73700,"l":65100,"c":73400,"f":225095,"g":359004},{"d":"2026-11-30","o":74700,"h":77400,"l":73600,"c":75800,"f":-93846,"g":82903},{"d":"2026-12-01","o":75500,"h":77500,"l":73600,"c":75100,"f":21146,"g":-52301},{"d":"2026-12-02","o":75600,"h":76700,"l":71500,"c":71800,"f":17753,"g":-115022},{"d":"2026-12-03","o":74400,"h":75400,"l":73400,"c":75100,"f":-69023,"g":86242},{"d":"2026-12-04","o":75400,"h":76500,"l":69800,"c":70900,"f":-15589,"g":-148511},{"d":"2026-12-07","o":71100,"h":72000,"l":67600,"c":69700,"f":-62357,"g":-54499},{"d":"2026-12-08","o":67700,"h":75300,"l":67600,"c":74900,"f":93038,"g":142330},{"d":"2026-12-09","o":74000,"h":77200,"l":73000,"c":73700,"f":-18399,"g":37389},{"d":"2026-12-10","o":75200,"h":77200,"l":73200,"c":74600,"f":193925,"g":-316443},{"d":"2026-12-11","o":71400,"h":74000,"l":70000,"c":71500,"f":-39289,"g":-178562},{"d":"2026-12-14","o":71400,"h":74000,"l":71200,"c":72800,"f":47986,"g":51694},{"d":"2026-12-15","o":72800,"h":72800,"l":69500,"c":71600,"f":-94292,"g":-112314}],"454910":[{"d":"2026-09-17","o":68600,"h":69800,"l":67200,"c":69800,"f":15531,"g":10300},{"d":"2026-09-18","o":70200,"h":71000,"l":69200,"c":69600,"f":8273,"g":-6184},{"d":"2026-09-21","o":69600,"h":70600,"l":68300,"c":70500,"f":17833,"g":3604},{"d":"2026-09-22","o":70900,"h":72100,"l":70200,"c":71500,"f":-19547,"g":7223},{"d":"2026-09-23","o":72300,"h":72800,"l":69200,"c":71400,"f":-57550,"g":-13313},{"d":"2026-09-28","o":71100,"h":71200,"l":69100,"c":69700,"f":-52859,"g":-15080},{"d":"2026-09-29","o":69800,"h":70400,"l":67500,"c":68800,"f":-30719,"g":294},{"d":"2026-09-30","o":69100,"h":69600,"l":68200,"c":68500,"f":-6056,"g":-7794},{"d":"2026-10-01","o":68700,"h":72000,"l":68000,"c":71800,"f":111581,"g":14778},{"d":"2026-10-02","o":71500,"h":73400,"l":70700,"c":73100,"f":74636,"g":21434},{"d":"2026-10-06","o":73100,"h":76350,"l":72400,"c":75700,"f":54189,"g":-8854},{"d":"2026-10-07","o":74900,"h":75000,"l":71000,"c":71400,"f":-66580,"g":-23221},{"d":"2026-10-08","o":71200,"h":71800,"l":69000,"c":69300,"f":-75784,"g":347},{"d":"2026-10-12","o":69000,"h":69100,"l":63100,"c":63400,"f":-207977,"g":10213},{"d":"2026-10-13","o":61500,"h":62600,"l":59100,"c":62000,"f":-42028,"g":11028},{"d":"2026-10-14","o":61600,"h":63200,"l":61000,"c":62400,"f":-20038,"g":-4462},{"d":"2026-10-15","o":59300,"h":60000,"l":56300,"c":56500,"f":-62521,"g":26404},{"d":"2026-10-16","o":58000,"h":60800,"l":57400,"c":59100,"f":-8030,"g":-11419},{"d":"2026-10-19","o":57800,"h":62500,"l":56600,"c":62500,"f":10342,"g":23495},{"d":"2026-10-20","o":62000,"h":63000,"l":58600,"c":59300,"f":-48330,"g":21110},{"d":"2026-10-21","o":60800,"h":61000,"l":59100,"c":60700,"f":-23242,"g":1959},{"d":"2026-10-22","o":59800,"h":60700,"l":57500,"c":58400,"f":-22615,"g":-8378},{"d":"2026-10-23","o":57100,"h":57500,"l":55000,"c":56000,"f":-13216,"g":-2934},{"d":"2026-10-26","o":55500,"h":57600,"l":54900,"c":56200,"f":-31372,"g":29597},{"d":"2026-10-27","o":56600,"h":58000,"l":56200,"c":56900,"f":-7525,"g":-2866},{"d":"2026-10-28","o":57400,"h":61900,"l":57400,"c":61100,"f":21965,"g":19816},{"d":"2026-10-29","o":61900,"h":61900,"l":56100,"c":57200,"f":-37641,"g":-10032},{"d":"2026-10-30","o":56200,"h":56200,"l":53600,"c":53600,"f":-54759,"g":-20606},{"d":"2026-11-02","o":53400,"h":56700,"l":52700,"c":56100,"f":8926,"g":15700},{"d":"2026-11-03","o":55100,"h":55500,"l":52200,"c":53200,"f":-49757,"g":-41021},{"d":"2026-11-04","o":53400,"h":54700,"l":50500,"c":54200,"f":17989,"g":-23967},{"d":"2026-11-05","o":53700,"h":54400,"l":50600,"c":51300,"f":-22799,"g":28532},{"d":"2026-11-06","o":48000,"h":51600,"l":46850,"c":50300,"f":-36,"g":36586},{"d":"2026-11-09","o":49150,"h":50700,"l":47500,"c":48400,"f":18284,"g":-26714},{"d":"2026-11-10","o":49800,"h":51600,"l":49550,"c":50400,"f":25989,"g":546},{"d":"2026-11-11","o":50700,"h":54000,"l":50700,"c":53700,"f":406,"g":58498},{"d":"2026-11-12","o":53100,"h":53200,"l":50500,"c":51000,"f":-41466,"g":5861},{"d":"2026-11-13","o":52100,"h":54500,"l":51800,"c":52600,"f":24051,"g":17653},{"d":"2026-11-16","o":52800,"h":54200,"l":49350,"c":50000,"f":-77847,"g":18999},{"d":"2026-11-17","o":49100,"h":49400,"l":47500,"c":47600,"f":-22869,"g":2024},{"d":"2026-11-18","o":48550,"h":51700,"l":48400,"c":50900,"f":6688,"g":36130},{"d":"2026-11-19","o":50900,"h":51000,"l":48200,"c":50800,"f":8431,"g":-26628},{"d":"2026-11-20","o":48650,"h":49450,"l":47000,"c":47250,"f":-47475,"g":-15558},{"d":"2026-11-23","o":46200,"h":48950,"l":45300,"c":48150,"f":-33677,"g":53982},{"d":"2026-11-24","o":48500,"h":54500,"l":48500,"c":51400,"f":25784,"g":88668},{"d":"2026-11-25","o":51200,"h":52600,"l":48900,"c":49350,"f":-96564,"g":32876},{"d":"2026-11-26","o":50400,"h":53300,"l":50400,"c":52000,"f":-49896,"g":106888},{"d":"2026-11-27","o":52100,"h":55300,"l":52100,"c":54600,"f":32937,"g":-31913},{"d":"2026-11-30","o":56100,"h":57800,"l":55600,"c":56500,"f":-38923,"g":4373},{"d":"2026-12-01","o":56300,"h":61900,"l":55400,"c":58900,"f":-16301,"g":27051},{"d":"2026-12-02","o":59000,"h":61900,"l":56900,"c":57300,"f":2201,"g":40474},{"d":"2026-12-03","o":58600,"h":61900,"l":58200,"c":61500,"f":4046,"g":83520},{"d":"2026-12-04","o":61500,"h":61500,"l":55400,"c":56500,"f":-36845,"g":-15721},{"d":"2026-12-07","o":57300,"h":59200,"l":54200,"c":55600,"f":-83983,"g":17533},{"d":"2026-12-08","o":54300,"h":59500,"l":53600,"c":58500,"f":-9022,"g":49541},{"d":"2026-12-09","o":58200,"h":60400,"l":56800,"c":58800,"f":-11362,"g":25662},{"d":"2026-12-10","o":60000,"h":61700,"l":57900,"c":59600,"f":27788,"g":-35008},{"d":"2026-12-11","o":57700,"h":62300,"l":57100,"c":60300,"f":-21955,"g":-51428},{"d":"2026-12-14","o":60200,"h":61800,"l":57000,"c":57400,"f":-119915,"g":4635},{"d":"2026-12-15","o":57600,"h":58100,"l":55600,"c":57700,"f":-5651,"g":18018}],"042700":[{"d":"2026-09-17","o":226500,"h":228250,"l":222500,"c":228000,"f":-710,"g":-10914},{"d":"2026-09-18","o":233000,"h":238000,"l":229000,"c":235000,"f":142189,"g":66303},{"d":"2026-09-21","o":237500,"h":239000,"l":232500,"c":239000,"f":-121,"g":-14415},{"d":"2026-09-22","o":243500,"h":246500,"l":235000,"c":240500,"f":53002,"g":18576},{"d":"2026-09-23","o":243500,"h":243500,"l":237000,"c":243000,"f":55239,"g":21397},{"d":"2026-09-28","o":240500,"h":245000,"l":232000,"c":233000,"f":4487,"g":23406},{"d":"2026-09-29","o":235000,"h":252000,"l":235000,"c":252000,"f":196974,"g":138385},{"d":"2026-09-30","o":250000,"h":258500,"l":247000,"c":258000,"f":15953,"g":108489},{"d":"2026-10-01","o":256500,"h":269500,"l":254000,"c":268000,"f":42161,"g":93732},{"d":"2026-10-02","o":274500,"h":281000,"l":267500,"c":272000,"f":-2423,"g":55194},{"d":"2026-10-06","o":280000,"h":281500,"l":273000,"c":279000,"f":-76465,"g":32401},{"d":"2026-10-07","o":273500,"h":275000,"l":262000,"c":264000,"f":41192,"g":-82319},{"d":"2026-10-08","o":267500,"h":274000,"l":261000,"c":263000,"f":-5191,"g":-18050},{"d":"2026-10-12","o":259500,"h":262000,"l":246500,"c":248000,"f":22403,"g":-78766},{"d":"2026-10-13","o":235000,"h":237000,"l":216000,"c":230000,"f":-120104,"g":1841},{"d":"2026-10-14","o":227500,"h":231500,"l":213500,"c":217500,"f":-62369,"g":-99652},{"d":"2026-10-15","o":202000,"h":205000,"l":186600,"c":186700,"f":-243967,"g":193850},{"d":"2026-10-16","o":198200,"h":211500,"l":190800,"c":210500,"f":14271,"g":63603},{"d":"2026-10-19","o":199100,"h":218500,"l":197400,"c":216500,"f":-102739,"g":32686},{"d":"2026-10-20","o":211000,"h":211000,"l":195700,"c":196000,"f":-8705,"g":-94020},{"d":"2026-10-21","o":205000,"h":207000,"l":197700,"c":203000,"f":-82875,"g":-31880},{"d":"2026-10-22","o":199600,"h":202500,"l":190000,"c":191200,"f":-50384,"g":-36617},{"d":"2026-10-23","o":187000,"h":191100,"l":182100,"c":188500,"f":8346,"g":-17282},{"d":"2026-10-26","o":185600,"h":191000,"l":182000,"c":184700,"f":-40228,"g":3384},{"d":"2026-10-27","o":192100,"h":196000,"l":189000,"c":193600,"f":-88054,"g":125639},{"d":"2026-10-28","o":197200,"h":206000,"l":195300,"c":205500,"f":-16231,"g":40445},{"d":"2026-10-29","o":201000,"h":202500,"l":189700,"c":194600,"f":-55634,"g":-15632},{"d":"2026-10-30","o":188700,"h":191100,"l":181100,"c":181300,"f":-136120,"g":47357},{"d":"2026-11-02","o":178500,"h":193500,"l":178400,"c":192100,"f":76246,"g":21599},{"d":"2026-11-03","o":186300,"h":186300,"l":178600,"c":183300,"f":-84736,"g":-62108},{"d":"2026-11-04","o":185400,"h":191000,"l":177100,"c":187100,"f":-64343,"g":85944},{"d":"2026-11-05","o":179000,"h":179100,"l":166900,"c":168100,"f":-92787,"g":-29743},{"d":"2026-11-06","o":148000,"h":166100,"l":148000,"c":163300,"f":136841,"g":-14103},{"d":"2026-11-09","o":156000,"h":169100,"l":155000,"c":157500,"f":1914,"g":63003},{"d":"2026-11-10","o":170100,"h":174400,"l":167500,"c":171700,"f":100477,"g":32563},{"d":"2026-11-11","o":172900,"h":187200,"l":172800,"c":186700,"f":-11311,"g":49554},{"d":"2026-11-12","o":184500,"h":186300,"l":177700,"c":179600,"f":97579,"g":-146980},{"d":"2026-11-13","o":184500,"h":188200,"l":179800,"c":182400,"f":59261,"g":-36980},{"d":"2026-11-16","o":182000,"h":182000,"l":168300,"c":169000,"f":36734,"g":-83694},{"d":"2026-11-17","o":166800,"h":173600,"l":163100,"c":164400,"f":-34264,"g":18680},{"d":"2026-11-18","o":170200,"h":172200,"l":161900,"c":169800,"f":51085,"g":-55770},{"d":"2026-11-19","o":167800,"h":172400,"l":159600,"c":171900,"f":-61402,"g":27680},{"d":"2026-11-20","o":161300,"h":161400,"l":150800,"c":151600,"f":10606,"g":-156782},{"d":"2026-11-23","o":151400,"h":157200,"l":145900,"c":154100,"f":82980,"g":-39760},{"d":"2026-11-24","o":165100,"h":167000,"l":155100,"c":155800,"f":16974,"g":78853},{"d":"2026-11-25","o":155000,"h":155700,"l":142100,"c":143000,"f":5449,"g":-48252},{"d":"2026-11-26","o":149700,"h":156400,"l":147300,"c":148400,"f":-21630,"g":41665},{"d":"2026-11-27","o":146300,"h":161500,"l":145900,"c":160800,"f":162922,"g":10582},{"d":"2026-11-30","o":163200,"h":168600,"l":160700,"c":168400,"f":-39080,"g":-16317},{"d":"2026-12-01","o":168200,"h":180900,"l":166400,"c":175800,"f":66489,"g":79900},{"d":"2026-12-02","o":176000,"h":186200,"l":171700,"c":171900,"f":-11983,"g":-29361},{"d":"2026-12-03","o":174800,"h":184700,"l":174700,"c":182500,"f":-2950,"g":113290},{"d":"2026-12-04","o":186600,"h":189100,"l":167600,"c":170200,"f":28956,"g":-47403},{"d":"2026-12-07","o":171300,"h":174000,"l":161200,"c":167500,"f":5446,"g":-20303},{"d":"2026-12-08","o":162700,"h":171400,"l":160700,"c":170200,"f":64578,"g":-74715},{"d":"2026-12-09","o":167000,"h":178100,"l":165100,"c":170600,"f":89426,"g":-36318},{"d":"2026-12-10","o":177600,"h":178800,"l":165600,"c":169300,"f":-321833,"g":7562},{"d":"2026-12-11","o":162400,"h":162400,"l":153000,"c":160800,"f":-227215,"g":-9838},{"d":"2026-12-14","o":162100,"h":166000,"l":160800,"c":162700,"f":87818,"g":74722},{"d":"2026-12-15","o":160800,"h":165400,"l":156500,"c":162100,"f":-29840,"g":-568}],"035720":[{"d":"2026-09-17","o":33650,"h":34000,"l":33350,"c":33800,"f":104806,"g":-69832},{"d":"2026-09-18","o":34000,"h":34150,"l":33300,"c":33600,"f":-244794,"g":22065},{"d":"2026-09-21","o":33600,"h":33600,"l":32800,"c":33400,"f":-289445,"g":102789},{"d":"2026-09-22","o":33500,"h":34600,"l":33400,"c":34250,"f":255914,"g":225260},{"d":"2026-09-23","o":34200,"h":34600,"l":33400,"c":33800,"f":-166683,"g":-16085},{"d":"2026-09-28","o":33550,"h":34500,"l":33500,"c":33950,"f":203983,"g":57389},{"d":"2026-09-29","o":34100,"h":34150,"l":33400,"c":33750,"f":-91322,"g":-95346},{"d":"2026-09-30","o":33850,"h":34100,"l":33450,"c":33600,"f":-23960,"g":-66110},{"d":"2026-10-01","o":33600,"h":33750,"l":33200,"c":33600,"f":-82022,"g":-15815},{"d":"2026-10-02","o":33550,"h":33600,"l":33050,"c":33400,"f":-143002,"g":-123205},{"d":"2026-10-06","o":33700,"h":33750,"l":33300,"c":33550,"f":-9183,"g":-46847},{"d":"2026-10-07","o":33550,"h":33750,"l":32850,"c":32900,"f":-164491,"g":-81776},{"d":"2026-10-08","o":32900,"h":32900,"l":32200,"c":32400,"f":110278,"g":-182066},{"d":"2026-10-12","o":32300,"h":32600,"l":31650,"c":31900,"f":270844,"g":-92606},{"d":"2026-10-13","o":31050,"h":31500,"l":30250,"c":31300,"f":32099,"g":52898},{"d":"2026-10-14","o":31300,"h":32100,"l":31150,"c":31650,"f":219001,"g":-28056},{"d":"2026-10-15","o":30950,"h":31700,"l":30350,"c":30850,"f":32913,"g":546443},{"d":"2026-10-16","o":30700,"h":32700,"l":30650,"c":31700,"f":282412,"g":101240},{"d":"2026-10-19","o":31800,"h":32100,"l":31150,"c":32050,"f":-9652,"g":30183},{"d":"2026-10-20","o":31700,"h":32400,"l":31100,"c":31350,"f":50270,"g":-40591},{"d":"2026-10-21","o":31850,"h":31850,"l":30750,"c":30950,"f":-147998,"g":-185821},{"d":"2026-10-22","o":30400,"h":30875,"l":30000,"c":30200,"f":39686,"g":-38808},{"d":"2026-10-23","o":29850,"h":30300,"l":29700,"c":29800,"f":71571,"g":25035},{"d":"2026-10-26","o":29450,"h":29950,"l":29200,"c":29550,"f":10370,"g":87378},{"d":"2026-10-27","o":29800,"h":30100,"l":29350,"c":29700,"f":-28131,"g":26784},{"d":"2026-10-28","o":29900,"h":30650,"l":29800,"c":29900,"f":62390,"g":22969},{"d":"2026-10-29","o":29550,"h":29850,"l":29050,"c":29450,"f":13287,"g":52887},{"d":"2026-10-30","o":29150,"h":29700,"l":28900,"c":29200,"f":-25785,"g":280728},{"d":"2026-11-02","o":29000,"h":30000,"l":28700,"c":29800,"f":-7967,"g":81926},{"d":"2026-11-03","o":29450,"h":29800,"l":28550,"c":28900,"f":-68675,"g":-47236},{"d":"2026-11-04","o":28950,"h":29500,"l":28400,"c":29450,"f":236979,"g":12588},{"d":"2026-11-05","o":30200,"h":32500,"l":30150,"c":32400,"f":838298,"g":617315},{"d":"2026-11-06","o":30650,"h":33000,"l":30500,"c":32000,"f":-147162,"g":152768},{"d":"2026-11-09","o":32200,"h":32650,"l":31400,"c":31800,"f":-124054,"g":106768},{"d":"2026-11-10","o":32550,"h":33300,"l":31700,"c":31800,"f":-141758,"g":-90197},{"d":"2026-11-11","o":32000,"h":32750,"l":31650,"c":32000,"f":-165320,"g":-231909},{"d":"2026-11-12","o":31850,"h":32150,"l":31500,"c":31850,"f":179258,"g":-346089},{"d":"2026-11-13","o":31850,"h":32500,"l":31500,"c":31900,"f":-251728,"g":202263},{"d":"2026-11-16","o":31950,"h":32750,"l":31950,"c":32400,"f":-39952,"g":105449},{"d":"2026-11-17","o":32350,"h":32350,"l":31450,"c":31550,"f":-445150,"g":160520},{"d":"2026-11-18","o":31700,"h":32250,"l":31400,"c":32000,"f":-191962,"g":-39991},{"d":"2026-11-19","o":32000,"h":32700,"l":31450,"c":31900,"f":-344347,"g":114646},{"d":"2026-11-20","o":31300,"h":32250,"l":30650,"c":30650,"f":-218784,"g":-57985},{"d":"2026-11-23","o":30550,"h":30700,"l":28300,"c":29100,"f":-443970,"g":-26804},{"d":"2026-11-24","o":29200,"h":30700,"l":29200,"c":29650,"f":-8150,"g":-24316},{"d":"2026-11-25","o":29850,"h":31300,"l":29250,"c":30500,"f":2663,"g":48045},{"d":"2026-11-26","o":30500,"h":31250,"l":30100,"c":30150,"f":-88798,"g":50777},{"d":"2026-11-27","o":30200,"h":31550,"l":30200,"c":31300,"f":255572,"g":-30815},{"d":"2026-11-30","o":31400,"h":32100,"l":30700,"c":31450,"f":-21344,"g":-198881},{"d":"2026-12-01","o":31450,"h":31800,"l":30450,"c":30950,"f":-41516,"g":-187752},{"d":"2026-12-02","o":31050,"h":31450,"l":30850,"c":31200,"f":168435,"g":-98985},{"d":"2026-12-03","o":31450,"h":31750,"l":31100,"c":31650,"f":240514,"g":-165222},{"d":"2026-12-04","o":31750,"h":31950,"l":30450,"c":30650,"f":-247010,"g":75387},{"d":"2026-12-07","o":30750,"h":31700,"l":30700,"c":31050,"f":160295,"g":34371},{"d":"2026-12-08","o":30850,"h":31800,"l":30500,"c":31100,"f":-19269,"g":28920},{"d":"2026-12-09","o":31100,"h":31500,"l":30900,"c":31100,"f":43113,"g":-23224},{"d":"2026-12-10","o":31400,"h":32050,"l":31050,"c":31900,"f":206184,"g":66609},{"d":"2026-12-11","o":31300,"h":31650,"l":30150,"c":30700,"f":-8831,"g":-404691},{"d":"2026-12-14","o":30750,"h":32300,"l":30550,"c":31900,"f":189998,"g":148853},{"d":"2026-12-15","o":31850,"h":32000,"l":30450,"c":31650,"f":-571436,"g":398260}],"039030":[{"d":"2026-09-17","o":472000,"h":476000,"l":454500,"c":468500,"f":4901,"g":-10247},{"d":"2026-09-18","o":474000,"h":477500,"l":450000,"c":452500,"f":-4167,"g":-2955},{"d":"2026-09-21","o":455500,"h":487000,"l":454000,"c":487000,"f":9231,"g":7223},{"d":"2026-09-22","o":491000,"h":494500,"l":472000,"c":476500,"f":-7711,"g":-11709},{"d":"2026-09-23","o":481500,"h":485500,"l":467000,"c":479500,"f":1179,"g":-1975},{"d":"2026-09-28","o":476000,"h":484000,"l":466500,"c":467500,"f":10792,"g":-2872},{"d":"2026-09-29","o":474500,"h":508000,"l":471500,"c":502000,"f":-7003,"g":21125},{"d":"2026-09-30","o":505000,"h":526000,"l":504000,"c":515000,"f":-13132,"g":14475},{"d":"2026-10-01","o":515000,"h":564000,"l":510000,"c":559000,"f":-22928,"g":47170},{"d":"2026-10-02","o":561000,"h":562000,"l":525000,"c":537000,"f":-15193,"g":861},{"d":"2026-10-06","o":538000,"h":549000,"l":526000,"c":547000,"f":-3753,"g":7666},{"d":"2026-10-07","o":526000,"h":541000,"l":516000,"c":517000,"f":37665,"g":-35965},{"d":"2026-10-08","o":520000,"h":538000,"l":516000,"c":519000,"f":81087,"g":-67746},{"d":"2026-10-12","o":514000,"h":531000,"l":501000,"c":505000,"f":16134,"g":-4423},{"d":"2026-10-13","o":496000,"h":503000,"l":455000,"c":499000,"f":-13041,"g":17852},{"d":"2026-10-14","o":497500,"h":499500,"l":460000,"c":467000,"f":5543,"g":-12524},{"d":"2026-10-15","o":454500,"h":455000,"l":410500,"c":414500,"f":13837,"g":18219},{"d":"2026-10-16","o":434000,"h":457000,"l":427500,"c":445500,"f":-26412,"g":12428},{"d":"2026-10-19","o":439500,"h":450000,"l":415500,"c":449000,"f":3499,"g":-10210},{"d":"2026-10-20","o":430000,"h":437000,"l":413000,"c":414000,"f":16159,"g":-13575},{"d":"2026-10-21","o":429000,"h":440500,"l":421000,"c":430000,"f":-2523,"g":5691},{"d":"2026-10-22","o":426000,"h":436500,"l":402500,"c":410000,"f":22538,"g":-17608},{"d":"2026-10-23","o":398500,"h":404000,"l":383000,"c":396500,"f":10591,"g":-11024},{"d":"2026-10-26","o":393000,"h":399000,"l":374500,"c":379000,"f":12000,"g":-15961},{"d":"2026-10-27","o":392000,"h":401500,"l":390500,"c":400500,"f":-10405,"g":11813},{"d":"2026-10-28","o":408500,"h":423500,"l":408000,"c":423500,"f":-27972,"g":15634},{"d":"2026-10-29","o":416000,"h":429000,"l":403500,"c":412000,"f":-11161,"g":7988},{"d":"2026-10-30","o":400000,"h":400000,"l":383000,"c":384500,"f":3254,"g":-2854},{"d":"2026-11-02","o":386500,"h":399000,"l":384000,"c":394000,"f":-5026,"g":5466},{"d":"2026-11-03","o":379500,"h":379500,"l":350000,"c":362000,"f":-11865,"g":-9328},{"d":"2026-11-04","o":368500,"h":376500,"l":353000,"c":371500,"f":3089,"g":3029},{"d":"2026-11-05","o":348000,"h":348000,"l":303000,"c":311000,"f":10403,"g":-14044},{"d":"2026-11-06","o":272500,"h":301500,"l":272000,"c":293000,"f":6396,"g":1479},{"d":"2026-11-09","o":283500,"h":315000,"l":282000,"c":294500,"f":-14603,"g":15364},{"d":"2026-11-10","o":320500,"h":348000,"l":319500,"c":338000,"f":-52394,"g":32097},{"d":"2026-11-11","o":344500,"h":376500,"l":340500,"c":376000,"f":-44531,"g":38569},{"d":"2026-11-12","o":374000,"h":379500,"l":360000,"c":362500,"f":-7633,"g":5969},{"d":"2026-11-13","o":377000,"h":392500,"l":353500,"c":358000,"f":-10535,"g":-3292},{"d":"2026-11-16","o":357500,"h":357500,"l":315500,"c":323500,"f":24454,"g":-27589},{"d":"2026-11-17","o":319500,"h":331500,"l":310500,"c":311000,"f":11221,"g":-13522},{"d":"2026-11-18","o":321500,"h":331500,"l":302000,"c":322500,"f":-2634,"g":82},{"d":"2026-11-19","o":319500,"h":336500,"l":289500,"c":330500,"f":-10244,"g":3239},{"d":"2026-11-20","o":309000,"h":309500,"l":281000,"c":285000,"f":1459,"g":-24893},{"d":"2026-11-23","o":283000,"h":297000,"l":272000,"c":295000,"f":23740,"g":-19544},{"d":"2026-11-24","o":315500,"h":317500,"l":297500,"c":297500,"f":-16850,"g":22369},{"d":"2026-11-25","o":293500,"h":293500,"l":272000,"c":273500,"f":21153,"g":-26042},{"d":"2026-11-26","o":288500,"h":303000,"l":283500,"c":286000,"f":-10785,"g":21045},{"d":"2026-11-27","o":287500,"h":309000,"l":276000,"c":307000,"f":-9792,"g":13086},{"d":"2026-11-30","o":308000,"h":327000,"l":305500,"c":326500,"f":-512,"g":3045},{"d":"2026-12-01","o":323500,"h":333000,"l":316500,"c":326500,"f":21997,"g":-25177},{"d":"2026-12-02","o":324000,"h":341000,"l":319000,"c":322000,"f":13121,"g":-14429},{"d":"2026-12-03","o":320000,"h":336500,"l":319500,"c":331000,"f":2961,"g":-4195},{"d":"2026-12-04","o":338500,"h":347000,"l":300500,"c":309000,"f":16623,"g":-15848},{"d":"2026-12-07","o":309000,"h":318000,"l":293000,"c":296500,"f":5793,"g":-7052},{"d":"2026-12-08","o":287500,"h":300500,"l":283000,"c":297500,"f":11478,"g":-15476},{"d":"2026-12-09","o":292500,"h":298500,"l":285000,"c":290000,"f":5748,"g":-8964},{"d":"2026-12-10","o":305000,"h":308500,"l":284000,"c":300500,"f":-40589,"g":46955},{"d":"2026-12-11","o":286500,"h":286500,"l":275500,"c":283500,"f":62253,"g":-74202},{"d":"2026-12-14","o":285000,"h":290000,"l":281000,"c":282500,"f":20430,"g":-16774},{"d":"2026-12-15","o":280000,"h":296000,"l":277000,"c":288500,"f":6760,"g":-7837}],"090460":[{"d":"2026-09-17","o":18740,"h":20100,"l":18730,"c":19660,"f":271946,"g":21485},{"d":"2026-09-18","o":19900,"h":20750,"l":19600,"c":20350,"f":180862,"g":44164},{"d":"2026-09-21","o":20100,"h":20150,"l":19300,"c":19420,"f":-190252,"g":-260715},{"d":"2026-09-22","o":19770,"h":20250,"l":19400,"c":20100,"f":14838,"g":-53510},{"d":"2026-09-23","o":20100,"h":20450,"l":19750,"c":20450,"f":-22875,"g":-120639},{"d":"2026-09-28","o":20200,"h":21150,"l":19960,"c":20150,"f":116208,"g":-69000},{"d":"2026-09-29","o":20050,"h":20850,"l":20000,"c":20850,"f":46854,"g":32208},{"d":"2026-09-30","o":20650,"h":20900,"l":20150,"c":20450,"f":47832,"g":3257},{"d":"2026-10-01","o":20300,"h":20850,"l":20100,"c":20700,"f":187438,"g":-154376},{"d":"2026-10-02","o":20550,"h":21050,"l":20300,"c":20850,"f":154497,"g":-7088},{"d":"2026-10-06","o":21100,"h":22650,"l":20850,"c":22600,"f":258422,"g":-42850},{"d":"2026-10-07","o":22000,"h":22700,"l":21550,"c":21900,"f":79432,"g":-7237},{"d":"2026-10-08","o":22100,"h":22300,"l":21200,"c":21650,"f":-1189,"g":-94463},{"d":"2026-10-12","o":20550,"h":20800,"l":18850,"c":18990,"f":-63708,"g":-57351},{"d":"2026-10-13","o":18300,"h":19230,"l":17660,"c":19110,"f":45789,"g":40536},{"d":"2026-10-14","o":18820,"h":19920,"l":18240,"c":18620,"f":-40927,"g":18018},{"d":"2026-10-15","o":17150,"h":17540,"l":16310,"c":16310,"f":96183,"g":-92460},{"d":"2026-10-16","o":17100,"h":18360,"l":16740,"c":17340,"f":29793,"g":-7936},{"d":"2026-10-19","o":16590,"h":18510,"l":16590,"c":18500,"f":45457,"g":1833},{"d":"2026-10-20","o":18180,"h":18250,"l":17250,"c":17250,"f":-10431,"g":-49595},{"d":"2026-10-21","o":17780,"h":17920,"l":17400,"c":17640,"f":31796,"g":-2290},{"d":"2026-10-22","o":17720,"h":17810,"l":16530,"c":16730,"f":-40110,"g":-24307},{"d":"2026-10-23","o":16210,"h":17400,"l":15690,"c":17220,"f":53175,"g":-33497},{"d":"2026-10-26","o":17110,"h":17370,"l":16440,"c":16530,"f":-28965,"g":-11462},{"d":"2026-10-27","o":17980,"h":18400,"l":17410,"c":17850,"f":11842,"g":-3711},{"d":"2026-10-28","o":17880,"h":18040,"l":17510,"c":17920,"f":-29902,"g":-25979},{"d":"2026-10-29","o":17570,"h":17770,"l":16770,"c":16880,"f":52371,"g":591},{"d":"2026-10-30","o":16400,"h":16600,"l":15900,"c":15920,"f":-31492,"g":-6862},{"d":"2026-11-02","o":15880,"h":16580,"l":15810,"c":16320,"f":8693,"g":-276},{"d":"2026-11-03","o":16050,"h":16180,"l":15200,"c":15360,"f":-47787,"g":6331},{"d":"2026-11-04","o":15530,"h":15650,"l":14820,"c":15640,"f":35243,"g":2089},{"d":"2026-11-05","o":15540,"h":15540,"l":13900,"c":14250,"f":-116222,"g":5573},{"d":"2026-11-06","o":13000,"h":14580,"l":12940,"c":14060,"f":110774,"g":16743},{"d":"2026-11-09","o":13470,"h":14980,"l":13470,"c":14340,"f":27962,"g":13441},{"d":"2026-11-10","o":15010,"h":15650,"l":14710,"c":15440,"f":62314,"g":5702},{"d":"2026-11-11","o":15550,"h":16840,"l":15550,"c":16840,"f":69506,"g":-17796},{"d":"2026-11-12","o":17000,"h":17200,"l":16340,"c":16540,"f":6394,"g":12754},{"d":"2026-11-13","o":16950,"h":17180,"l":15910,"c":16260,"f":-31732,"g":-5785},{"d":"2026-11-16","o":16340,"h":16760,"l":15400,"c":15400,"f":-12443,"g":-6961},{"d":"2026-11-17","o":15040,"h":15330,"l":14630,"c":14670,"f":32093,"g":-90407},{"d":"2026-11-18","o":15100,"h":15600,"l":14690,"c":15520,"f":21240,"g":-822},{"d":"2026-11-19","o":15850,"h":16080,"l":15100,"c":15860,"f":-1011,"g":-31348},{"d":"2026-11-20","o":15210,"h":15370,"l":14670,"c":14780,"f":-44121,"g":15536},{"d":"2026-11-23","o":14380,"h":15150,"l":14030,"c":15050,"f":16240,"g":2044},{"d":"2026-11-24","o":15470,"h":16820,"l":15450,"c":15780,"f":65972,"g":-3091},{"d":"2026-11-25","o":15790,"h":15990,"l":15000,"c":15020,"f":6588,"g":-40921},{"d":"2026-11-26","o":15600,"h":15900,"l":15050,"c":15140,"f":36404,"g":-76156},{"d":"2026-11-27","o":15110,"h":16240,"l":15110,"c":16060,"f":49749,"g":-4071},{"d":"2026-11-30","o":16540,"h":17240,"l":16320,"c":17170,"f":-28268,"g":34774},{"d":"2026-12-01","o":17010,"h":17170,"l":16610,"c":16850,"f":-70704,"g":20957},{"d":"2026-12-02","o":17170,"h":17420,"l":16370,"c":16400,"f":12107,"g":-55760},{"d":"2026-12-03","o":16560,"h":17350,"l":16540,"c":17190,"f":61925,"g":9968},{"d":"2026-12-04","o":17510,"h":17550,"l":15980,"c":16170,"f":-73615,"g":-1583},{"d":"2026-12-07","o":16440,"h":16640,"l":15670,"c":16020,"f":5415,"g":-40361},{"d":"2026-12-08","o":15550,"h":16260,"l":15410,"c":16140,"f":-974,"g":327},{"d":"2026-12-09","o":16120,"h":16940,"l":15890,"c":15970,"f":61523,"g":-86603},{"d":"2026-12-10","o":16480,"h":16770,"l":16010,"c":16360,"f":24788,"g":921},{"d":"2026-12-11","o":15640,"h":16850,"l":15480,"c":16230,"f":-65347,"g":127248},{"d":"2026-12-14","o":16470,"h":16590,"l":16010,"c":16190,"f":-25418,"g":-1496},{"d":"2026-12-15","o":16160,"h":16300,"l":15660,"c":16140,"f":5758,"g":-20092}],"003670":[{"d":"2026-09-17","o":188800,"h":189900,"l":181700,"c":184900,"f":-61765,"g":-9173},{"d":"2026-09-18","o":186900,"h":188100,"l":181700,"c":183300,"f":-22668,"g":11777},{"d":"2026-09-21","o":184000,"h":184000,"l":177600,"c":179400,"f":-44368,"g":-27136},{"d":"2026-09-22","o":180100,"h":190200,"l":177500,"c":186100,"f":9794,"g":46368},{"d":"2026-09-23","o":186200,"h":193500,"l":179200,"c":180600,"f":-86163,"g":-6535},{"d":"2026-09-28","o":180000,"h":186300,"l":179200,"c":182600,"f":-24580,"g":49725},{"d":"2026-09-29","o":182900,"h":183000,"l":173300,"c":176600,"f":-63985,"g":-95212},{"d":"2026-09-30","o":177200,"h":182400,"l":177200,"c":179300,"f":46412,"g":12540},{"d":"2026-10-01","o":178500,"h":183300,"l":177000,"c":182600,"f":8178,"g":36745},{"d":"2026-10-02","o":182400,"h":188500,"l":180900,"c":186800,"f":39425,"g":-17549},{"d":"2026-10-06","o":189500,"h":210000,"l":188800,"c":209000,"f":112028,"g":126913},{"d":"2026-10-07","o":203000,"h":203000,"l":188300,"c":190100,"f":-185398,"g":-120077},{"d":"2026-10-08","o":194600,"h":201000,"l":190500,"c":191300,"f":9269,"g":-10765},{"d":"2026-10-12","o":194500,"h":195800,"l":175100,"c":177000,"f":-100316,"g":-68614},{"d":"2026-10-13","o":170700,"h":179300,"l":164000,"c":179200,"f":2709,"g":-45515},{"d":"2026-10-14","o":179100,"h":191600,"l":178100,"c":184200,"f":-67127,"g":88165},{"d":"2026-10-15","o":177500,"h":177600,"l":169100,"c":169600,"f":-56740,"g":-31964},{"d":"2026-10-16","o":176200,"h":176500,"l":169700,"c":171800,"f":27098,"g":-45595},{"d":"2026-10-19","o":164400,"h":191000,"l":162000,"c":188800,"f":87144,"g":105260},{"d":"2026-10-20","o":187600,"h":192400,"l":176600,"c":176800,"f":-66082,"g":-36630},{"d":"2026-10-21","o":180700,"h":183500,"l":177400,"c":180700,"f":-27900,"g":34168},{"d":"2026-10-22","o":179100,"h":179900,"l":165300,"c":167400,"f":-64243,"g":-62701},{"d":"2026-10-23","o":163800,"h":163800,"l":156900,"c":160100,"f":-32961,"g":-2889},{"d":"2026-10-26","o":158300,"h":163200,"l":155600,"c":156200,"f":11499,"g":-24134},{"d":"2026-10-27","o":160300,"h":165600,"l":158400,"c":161600,"f":48823,"g":-45866},{"d":"2026-10-28","o":163000,"h":172200,"l":161900,"c":168100,"f":-16173,"g":53661},{"d":"2026-10-29","o":167800,"h":172500,"l":160000,"c":162100,"f":-6659,"g":-35506},{"d":"2026-10-30","o":158600,"h":165400,"l":156500,"c":160200,"f":-54997,"g":58412},{"d":"2026-11-02","o":160500,"h":171300,"l":158000,"c":168800,"f":3741,"g":17668},{"d":"2026-11-03","o":167500,"h":174400,"l":162900,"c":165800,"f":-22508,"g":874},{"d":"2026-11-04","o":167100,"h":182600,"l":156100,"c":181300,"f":26986,"g":119774},{"d":"2026-11-05","o":181300,"h":184000,"l":171000,"c":175600,"f":-38111,"g":49336},{"d":"2026-11-06","o":160000,"h":166900,"l":155500,"c":162500,"f":-4230,"g":-38542},{"d":"2026-11-09","o":159300,"h":160500,"l":151000,"c":152200,"f":-28266,"g":23427},{"d":"2026-11-10","o":158400,"h":170000,"l":158400,"c":166500,"f":51250,"g":95873},{"d":"2026-11-11","o":167400,"h":179300,"l":166200,"c":177200,"f":8659,"g":57730},{"d":"2026-11-12","o":175900,"h":177000,"l":169100,"c":172600,"f":-25814,"g":6460},{"d":"2026-11-13","o":174800,"h":180000,"l":172200,"c":174600,"f":-7569,"g":13052},{"d":"2026-11-16","o":176000,"h":181700,"l":168800,"c":169900,"f":-22392,"g":11150},{"d":"2026-11-17","o":169300,"h":172900,"l":163600,"c":164600,"f":-5176,"g":-1280},{"d":"2026-11-18","o":166700,"h":170400,"l":160500,"c":167300,"f":21531,"g":-14028},{"d":"2026-11-19","o":166900,"h":168900,"l":162700,"c":166400,"f":21982,"g":-24029},{"d":"2026-11-20","o":159500,"h":164200,"l":156400,"c":157600,"f":16565,"g":-33446},{"d":"2026-11-23","o":155000,"h":159000,"l":147800,"c":153200,"f":-8315,"g":4047},{"d":"2026-11-24","o":154600,"h":172300,"l":154600,"c":164800,"f":64950,"g":106088},{"d":"2026-11-25","o":165200,"h":170200,"l":160000,"c":160800,"f":4488,"g":-8566},{"d":"2026-11-26","o":165300,"h":175400,"l":161500,"c":163700,"f":1838,"g":168},{"d":"2026-11-27","o":163800,"h":175900,"l":163400,"c":174200,"f":95855,"g":32119},{"d":"2026-11-30","o":177100,"h":184400,"l":177100,"c":182700,"f":35377,"g":15759},{"d":"2026-12-01","o":186100,"h":189400,"l":183100,"c":186500,"f":12205,"g":76173},{"d":"2026-12-02","o":188200,"h":191500,"l":182700,"c":183000,"f":18667,"g":25239},{"d":"2026-12-03","o":188800,"h":193000,"l":187600,"c":189300,"f":21336,"g":18239},{"d":"2026-12-04","o":190100,"h":191800,"l":177200,"c":180400,"f":60454,"g":-72269},{"d":"2026-12-07","o":181400,"h":182800,"l":170900,"c":174500,"f":-17825,"g":-59295},{"d":"2026-12-08","o":170900,"h":188000,"l":169500,"c":187500,"f":55851,"g":62400},{"d":"2026-12-09","o":185600,"h":190100,"l":182700,"c":184400,"f":-4016,"g":-13188},{"d":"2026-12-10","o":186800,"h":193000,"l":186300,"c":188500,"f":27844,"g":12849},{"d":"2026-12-11","o":184000,"h":187700,"l":180000,"c":183900,"f":-24911,"g":-11347},{"d":"2026-12-14","o":184200,"h":191100,"l":184000,"c":186800,"f":7751,"g":20636},{"d":"2026-12-15","o":185100,"h":187000,"l":177800,"c":182100,"f":-35540,"g":-33063}],"035420":[{"d":"2026-09-17","o":202000,"h":202500,"l":198300,"c":200500,"f":-128971,"g":-85771},{"d":"2026-09-18","o":201500,"h":202000,"l":196100,"c":197500,"f":-281888,"g":-304964},{"d":"2026-09-21","o":198400,"h":198700,"l":196100,"c":198400,"f":93923,"g":-198695},{"d":"2026-09-22","o":201000,"h":203500,"l":200000,"c":201000,"f":103905,"g":39694},{"d":"2026-09-23","o":201000,"h":201500,"l":194000,"c":196000,"f":-315866,"g":-399470},{"d":"2026-09-28","o":195700,"h":200500,"l":194300,"c":196300,"f":180834,"g":85691},{"d":"2026-09-29","o":196600,"h":197200,"l":193200,"c":194900,"f":-7317,"g":-126375},{"d":"2026-09-30","o":194900,"h":196500,"l":192800,"c":193500,"f":-1310,"g":-95755},{"d":"2026-10-01","o":193700,"h":193700,"l":191000,"c":191900,"f":-179323,"g":-187182},{"d":"2026-10-02","o":192800,"h":193100,"l":191000,"c":192200,"f":-43338,"g":-75184},{"d":"2026-10-06","o":194300,"h":194700,"l":190300,"c":191900,"f":-141938,"g":-36244},{"d":"2026-10-07","o":191300,"h":191400,"l":188000,"c":188100,"f":-171582,"g":-42799},{"d":"2026-10-08","o":188300,"h":188400,"l":183100,"c":183200,"f":-176342,"g":-97475},{"d":"2026-10-12","o":182400,"h":185150,"l":179500,"c":179700,"f":-22044,"g":53521},{"d":"2026-10-13","o":176100,"h":178300,"l":173200,"c":176900,"f":14598,"g":88795},{"d":"2026-10-14","o":178000,"h":183200,"l":177800,"c":180000,"f":26529,"g":62046},{"d":"2026-10-15","o":174300,"h":176100,"l":171000,"c":171400,"f":-39871,"g":187971},{"d":"2026-10-16","o":174100,"h":183800,"l":174000,"c":180300,"f":141643,"g":25194},{"d":"2026-10-19","o":175100,"h":183000,"l":175100,"c":182600,"f":-29330,"g":69576},{"d":"2026-10-20","o":181800,"h":185000,"l":176500,"c":176800,"f":1337,"g":-76017},{"d":"2026-10-21","o":180400,"h":180700,"l":177700,"c":179300,"f":66639,"g":-68595},{"d":"2026-10-22","o":177800,"h":179300,"l":174900,"c":175500,"f":61153,"g":-63547},{"d":"2026-10-23","o":172500,"h":175400,"l":171900,"c":172600,"f":35464,"g":-79384},{"d":"2026-10-26","o":170900,"h":176700,"l":170900,"c":174400,"f":56068,"g":19701},{"d":"2026-10-27","o":176800,"h":183300,"l":173700,"c":181400,"f":-44065,"g":-52016},{"d":"2026-10-28","o":181100,"h":186900,"l":178000,"c":178400,"f":-9617,"g":-171060},{"d":"2026-10-29","o":175400,"h":177500,"l":172100,"c":175100,"f":72842,"g":-110313},{"d":"2026-10-30","o":174100,"h":174800,"l":170200,"c":170800,"f":19109,"g":-45852},{"d":"2026-11-02","o":169600,"h":177400,"l":168600,"c":175900,"f":57634,"g":81701},{"d":"2026-11-03","o":173100,"h":175100,"l":168900,"c":171200,"f":-50772,"g":-109007},{"d":"2026-11-04","o":171300,"h":172400,"l":166000,"c":172100,"f":98383,"g":-120973},{"d":"2026-11-05","o":177200,"h":186000,"l":177100,"c":183900,"f":388224,"g":296530},{"d":"2026-11-06","o":174700,"h":193700,"l":174200,"c":188600,"f":161919,"g":427453},{"d":"2026-11-09","o":189500,"h":191500,"l":182300,"c":184700,"f":13772,"g":168922},{"d":"2026-11-10","o":190500,"h":197300,"l":190500,"c":192300,"f":236539,"g":120884},{"d":"2026-11-11","o":194200,"h":197900,"l":192000,"c":195500,"f":47985,"g":125961},{"d":"2026-11-12","o":187500,"h":189200,"l":180800,"c":180900,"f":-62255,"g":-391750},{"d":"2026-11-13","o":180800,"h":183700,"l":172000,"c":173600,"f":-58786,"g":-347861},{"d":"2026-11-16","o":173300,"h":178300,"l":170700,"c":171900,"f":18786,"g":-11136},{"d":"2026-11-17","o":170400,"h":172900,"l":168400,"c":168600,"f":-49099,"g":-18438},{"d":"2026-11-18","o":170900,"h":172700,"l":168000,"c":171700,"f":17793,"g":-28957},{"d":"2026-11-19","o":170300,"h":172400,"l":167100,"c":169200,"f":-32330,"g":-66010},{"d":"2026-11-20","o":165400,"h":166800,"l":160700,"c":160800,"f":-70450,"g":-60469},{"d":"2026-11-23","o":156500,"h":157800,"l":144900,"c":150800,"f":-129538,"g":-328894},{"d":"2026-11-24","o":155100,"h":159100,"l":152500,"c":152700,"f":60600,"g":3732},{"d":"2026-11-25","o":151700,"h":161400,"l":151700,"c":156000,"f":172606,"g":108628},{"d":"2026-11-26","o":158000,"h":162200,"l":158000,"c":160400,"f":-70835,"g":184390},{"d":"2026-11-27","o":160400,"h":164300,"l":159900,"c":164000,"f":92384,"g":-8910},{"d":"2026-11-30","o":164100,"h":165000,"l":161100,"c":164400,"f":-11448,"g":-159204},{"d":"2026-12-01","o":164700,"h":166300,"l":162700,"c":165300,"f":-480,"g":-5153},{"d":"2026-12-02","o":165800,"h":166900,"l":164300,"c":164500,"f":28387,"g":-22537},{"d":"2026-12-03","o":164100,"h":170300,"l":164100,"c":169200,"f":91850,"g":14124},{"d":"2026-12-04","o":171200,"h":173100,"l":162000,"c":162600,"f":23714,"g":-65962},{"d":"2026-12-07","o":163400,"h":167000,"l":159400,"c":161800,"f":90100,"g":-67811},{"d":"2026-12-08","o":160200,"h":163400,"l":158900,"c":162900,"f":77163,"g":-84266},{"d":"2026-12-09","o":161500,"h":165300,"l":161000,"c":163500,"f":24844,"g":8944},{"d":"2026-12-10","o":166200,"h":167700,"l":163700,"c":164800,"f":138461,"g":-179849},{"d":"2026-12-11","o":160000,"h":161800,"l":158600,"c":160300,"f":-228828,"g":141728},{"d":"2026-12-14","o":159300,"h":162000,"l":158900,"c":159200,"f":-78534,"g":5703},{"d":"2026-12-15","o":158000,"h":161000,"l":151600,"c":155700,"f":-131604,"g":-112665}],"000270":[{"d":"2026-09-17","o":121600,"h":121800,"l":119200,"c":121400,"f":-4798,"g":-45047},{"d":"2026-09-18","o":122400,"h":122500,"l":120600,"c":121600,"f":-71288,"g":95590},{"d":"2026-09-21","o":121500,"h":121600,"l":119100,"c":120400,"f":-52707,"g":-76488},{"d":"2026-09-22","o":120600,"h":122000,"l":118200,"c":119000,"f":-66016,"g":-132044},{"d":"2026-09-23","o":119100,"h":119800,"l":115000,"c":116200,"f":-153930,"g":-124980},{"d":"2026-09-28","o":116600,"h":118400,"l":115600,"c":117100,"f":66608,"g":-9130},{"d":"2026-09-29","o":116000,"h":116300,"l":113700,"c":116000,"f":74068,"g":-129375},{"d":"2026-09-30","o":116100,"h":116900,"l":112800,"c":113600,"f":-113782,"g":-69957},{"d":"2026-10-01","o":112400,"h":114700,"l":112300,"c":113300,"f":-74457,"g":-33487},{"d":"2026-10-02","o":111800,"h":113200,"l":110600,"c":113200,"f":47600,"g":-121720},{"d":"2026-10-06","o":114000,"h":114300,"l":111800,"c":112800,"f":18267,"g":-148618},{"d":"2026-10-07","o":112700,"h":112800,"l":109100,"c":109300,"f":23234,"g":-276028},{"d":"2026-10-08","o":108400,"h":108500,"l":106300,"c":107000,"f":194994,"g":-263381},{"d":"2026-10-12","o":109000,"h":111000,"l":106900,"c":107500,"f":-21561,"g":158065},{"d":"2026-10-13","o":105500,"h":108300,"l":102600,"c":107400,"f":-18906,"g":84593},{"d":"2026-10-14","o":108300,"h":110700,"l":107300,"c":108700,"f":-23997,"g":74104},{"d":"2026-10-15","o":107800,"h":107800,"l":103500,"c":105200,"f":-151603,"g":243409},{"d":"2026-10-16","o":106500,"h":113000,"l":106200,"c":110900,"f":123531,"g":48173},{"d":"2026-10-19","o":109500,"h":116100,"l":108300,"c":114600,"f":-58953,"g":304750},{"d":"2026-10-20","o":114200,"h":116400,"l":110300,"c":111100,"f":-41140,"g":23126},{"d":"2026-10-21","o":112800,"h":113100,"l":108700,"c":110400,"f":22868,"g":-115114},{"d":"2026-10-22","o":108800,"h":109900,"l":108000,"c":108400,"f":7562,"g":42238},{"d":"2026-10-23","o":108000,"h":108000,"l":105000,"c":106700,"f":16875,"g":11360},{"d":"2026-10-26","o":105400,"h":107000,"l":103900,"c":105700,"f":-77830,"g":86364},{"d":"2026-10-27","o":107600,"h":108100,"l":105100,"c":106700,"f":63854,"g":-42308},{"d":"2026-10-28","o":106200,"h":109000,"l":106200,"c":107500,"f":14961,"g":-15682},{"d":"2026-10-29","o":107800,"h":110000,"l":105500,"c":108600,"f":-84547,"g":134488},{"d":"2026-10-30","o":106400,"h":106400,"l":93400,"c":94800,"f":-477178,"g":-285237},{"d":"2026-11-02","o":92500,"h":96900,"l":87900,"c":95700,"f":-112109,"g":32970},{"d":"2026-11-03","o":94800,"h":97000,"l":93400,"c":96700,"f":127091,"g":-10073},{"d":"2026-11-04","o":96800,"h":97500,"l":92500,"c":97100,"f":-137454,"g":68974},{"d":"2026-11-05","o":98600,"h":102000,"l":97000,"c":101100,"f":37999,"g":250276},{"d":"2026-11-06","o":95900,"h":102300,"l":95500,"c":100300,"f":-194788,"g":447588},{"d":"2026-11-09","o":99400,"h":99400,"l":95600,"c":97300,"f":-234119,"g":200420},{"d":"2026-11-10","o":98600,"h":100100,"l":95200,"c":96000,"f":-246309,"g":77349},{"d":"2026-11-11","o":96400,"h":97500,"l":94100,"c":95000,"f":-5465,"g":-234015},{"d":"2026-11-12","o":93900,"h":94700,"l":92900,"c":93600,"f":162973,"g":-218312},{"d":"2026-11-13","o":93600,"h":96100,"l":93600,"c":94600,"f":-113760,"g":184676},{"d":"2026-11-16","o":90200,"h":96100,"l":90200,"c":94900,"f":-83350,"g":167129},{"d":"2026-11-17","o":94100,"h":94100,"l":91400,"c":91700,"f":-210728,"g":130372},{"d":"2026-11-18","o":92200,"h":93300,"l":89700,"c":92500,"f":-96443,"g":73979},{"d":"2026-11-19","o":92900,"h":94000,"l":90100,"c":91700,"f":-31904,"g":-3272},{"d":"2026-11-20","o":89200,"h":90500,"l":87100,"c":87400,"f":-157205,"g":35004},{"d":"2026-11-23","o":84500,"h":87600,"l":83800,"c":86600,"f":-111070,"g":86045},{"d":"2026-11-24","o":87900,"h":97000,"l":87900,"c":92600,"f":271700,"g":-4201},{"d":"2026-11-25","o":93300,"h":96400,"l":93100,"c":94800,"f":-97323,"g":227289},{"d":"2026-11-26","o":95900,"h":97600,"l":93300,"c":94000,"f":49031,"g":-44751},{"d":"2026-11-27","o":92900,"h":95350,"l":92900,"c":95100,"f":-82366,"g":75499},{"d":"2026-11-30","o":96300,"h":99000,"l":95800,"c":97900,"f":219886,"g":-132928},{"d":"2026-12-01","o":96200,"h":98900,"l":96200,"c":98800,"f":83941,"g":-53618},{"d":"2026-12-02","o":99000,"h":99800,"l":96500,"c":97900,"f":253091,"g":-230038},{"d":"2026-12-03","o":94300,"h":99200,"l":94300,"c":98700,"f":-51377,"g":11771},{"d":"2026-12-04","o":100500,"h":102800,"l":97900,"c":98600,"f":249092,"g":-105656},{"d":"2026-12-07","o":98500,"h":101300,"l":98100,"c":100200,"f":62940,"g":35798},{"d":"2026-12-08","o":99000,"h":100700,"l":98000,"c":100200,"f":-65200,"g":60131},{"d":"2026-12-09","o":99600,"h":102300,"l":97400,"c":98200,"f":-125897,"g":-3969},{"d":"2026-12-10","o":99500,"h":100600,"l":97500,"c":98100,"f":-99164,"g":50738},{"d":"2026-12-11","o":97000,"h":99200,"l":96000,"c":98200,"f":-159088,"g":201160},{"d":"2026-12-14","o":98000,"h":100000,"l":97900,"c":99000,"f":-68209,"g":155917},{"d":"2026-12-15","o":99000,"h":99500,"l":97000,"c":98400,"f":-398305,"g":420974}],"005380":[{"d":"2026-09-17","o":364500,"h":365000,"l":358000,"c":364500,"f":26071,"g":-31199},{"d":"2026-09-18","o":369000,"h":372000,"l":365000,"c":366500,"f":-40249,"g":46577},{"d":"2026-09-21","o":365500,"h":365500,"l":358500,"c":361500,"f":-141808,"g":-88990},{"d":"2026-09-22","o":364000,"h":370000,"l":360000,"c":362000,"f":-77901,"g":18218},{"d":"2026-09-23","o":364000,"h":365500,"l":352000,"c":357000,"f":-140017,"g":-74462},{"d":"2026-09-28","o":357000,"h":358000,"l":353500,"c":354000,"f":-28575,"g":18521},{"d":"2026-09-29","o":351500,"h":352000,"l":344500,"c":350500,"f":-170192,"g":-26043},{"d":"2026-09-30","o":350000,"h":353500,"l":343000,"c":347000,"f":-86461,"g":-10169},{"d":"2026-10-01","o":348500,"h":349500,"l":343500,"c":349000,"f":-30622,"g":-27299},{"d":"2026-10-02","o":346500,"h":348000,"l":343500,"c":347000,"f":-78974,"g":-71556},{"d":"2026-10-06","o":349500,"h":353000,"l":345000,"c":348500,"f":-11478,"g":-5957},{"d":"2026-10-07","o":346500,"h":346500,"l":335000,"c":336500,"f":-221350,"g":-163539},{"d":"2026-10-08","o":335000,"h":335500,"l":324500,"c":324500,"f":-55617,"g":-101763},{"d":"2026-10-12","o":320000,"h":334000,"l":317500,"c":318500,"f":-3183,"g":107777},{"d":"2026-10-13","o":307500,"h":315500,"l":299000,"c":311500,"f":-73040,"g":149770},{"d":"2026-10-14","o":310000,"h":321500,"l":307500,"c":313500,"f":4291,"g":62991},{"d":"2026-10-15","o":300000,"h":302500,"l":289000,"c":289500,"f":-92119,"g":118337},{"d":"2026-10-16","o":297000,"h":320500,"l":295500,"c":314000,"f":168742,"g":54769},{"d":"2026-10-19","o":304500,"h":326000,"l":302500,"c":324500,"f":-31974,"g":127828},{"d":"2026-10-20","o":317500,"h":326000,"l":305000,"c":305500,"f":-17254,"g":-17336},{"d":"2026-10-21","o":314000,"h":315000,"l":303000,"c":310000,"f":70277,"g":-111271},{"d":"2026-10-22","o":305500,"h":307500,"l":298500,"c":300500,"f":72354,"g":-81329},{"d":"2026-10-23","o":294000,"h":295500,"l":287500,"c":293000,"f":-5449,"g":-33158},{"d":"2026-10-26","o":285000,"h":294000,"l":284000,"c":289000,"f":5154,"g":34873},{"d":"2026-10-27","o":294000,"h":295500,"l":289000,"c":291500,"f":32582,"g":-30929},{"d":"2026-10-28","o":292500,"h":301500,"l":291000,"c":297000,"f":-13428,"g":19213},{"d":"2026-10-29","o":293000,"h":309500,"l":286500,"c":292000,"f":40413,"g":-33414},{"d":"2026-10-30","o":284000,"h":290000,"l":276000,"c":278500,"f":-81174,"g":30199},{"d":"2026-11-02","o":275000,"h":289000,"l":270500,"c":286500,"f":32460,"g":42831},{"d":"2026-11-03","o":283000,"h":288500,"l":274500,"c":279000,"f":-42004,"g":-17243},{"d":"2026-11-04","o":279000,"h":288000,"l":268500,"c":287500,"f":-36767,"g":63738},{"d":"2026-11-05","o":296500,"h":308000,"l":289250,"c":293000,"f":-6217,"g":121135},{"d":"2026-11-06","o":271000,"h":286000,"l":267500,"c":281000,"f":-72995,"g":112997},{"d":"2026-11-09","o":275000,"h":279500,"l":266000,"c":268000,"f":30715,"g":5926},{"d":"2026-11-10","o":280000,"h":286000,"l":272000,"c":274000,"f":14869,"g":-21891},{"d":"2026-11-11","o":273000,"h":278000,"l":269500,"c":275000,"f":-34333,"g":-73481},{"d":"2026-11-12","o":272000,"h":273000,"l":264000,"c":266500,"f":50119,"g":-175453},{"d":"2026-11-13","o":269000,"h":279000,"l":268000,"c":270500,"f":81203,"g":36389},{"d":"2026-11-16","o":270000,"h":274000,"l":264000,"c":264000,"f":-36662,"g":67571},{"d":"2026-11-17","o":262000,"h":262500,"l":256500,"c":257000,"f":13102,"g":19476},{"d":"2026-11-18","o":260000,"h":271500,"l":252000,"c":268000,"f":44426,"g":23366},{"d":"2026-11-19","o":268500,"h":271500,"l":258500,"c":267500,"f":64563,"g":-52718},{"d":"2026-11-20","o":258500,"h":263000,"l":252500,"c":253000,"f":1948,"g":-29938},{"d":"2026-11-23","o":246000,"h":250500,"l":240500,"c":248500,"f":14144,"g":48190},{"d":"2026-11-24","o":252500,"h":279000,"l":252500,"c":264500,"f":74530,"g":201805},{"d":"2026-11-25","o":266000,"h":274500,"l":264000,"c":265000,"f":-10796,"g":94425},{"d":"2026-11-26","o":270500,"h":275500,"l":258000,"c":259500,"f":-83298,"g":19060},{"d":"2026-11-27","o":260000,"h":271000,"l":259500,"c":270500,"f":24158,"g":44362},{"d":"2026-11-30","o":273500,"h":282500,"l":273500,"c":281000,"f":49942,"g":29371},{"d":"2026-12-01","o":279500,"h":283500,"l":277000,"c":281000,"f":33209,"g":-45846},{"d":"2026-12-02","o":281000,"h":284000,"l":269000,"c":270500,"f":-1930,"g":-165670},{"d":"2026-12-03","o":273000,"h":282500,"l":271500,"c":279000,"f":54839,"g":-1836},{"d":"2026-12-04","o":292500,"h":296000,"l":267000,"c":271000,"f":-164793,"g":26406},{"d":"2026-12-07","o":270000,"h":271500,"l":261000,"c":268000,"f":13168,"g":-12722},{"d":"2026-12-08","o":263500,"h":271000,"l":262500,"c":270000,"f":2524,"g":-3813},{"d":"2026-12-09","o":265500,"h":283000,"l":265500,"c":273500,"f":30228,"g":-22842},{"d":"2026-12-10","o":279500,"h":282500,"l":274500,"c":276500,"f":-1165,"g":-66448},{"d":"2026-12-11","o":268000,"h":278000,"l":264500,"c":274000,"f":-208035,"g":224975},{"d":"2026-12-14","o":274000,"h":277000,"l":268500,"c":271000,"f":-80150,"g":42567},{"d":"2026-12-15","o":271000,"h":271000,"l":263500,"c":268500,"f":-49155,"g":37504}],"068270":[{"d":"2026-09-17","o":179000,"h":182400,"l":177400,"c":181300,"f":-33259,"g":102982},{"d":"2026-09-18","o":182000,"h":182800,"l":179400,"c":180100,"f":-50417,"g":15025},{"d":"2026-09-21","o":179500,"h":181900,"l":178200,"c":181700,"f":1434,"g":48426},{"d":"2026-09-22","o":181800,"h":182200,"l":178000,"c":178300,"f":-61291,"g":-28464},{"d":"2026-09-23","o":179000,"h":179700,"l":176800,"c":178100,"f":-4112,"g":-4646},{"d":"2026-09-28","o":178400,"h":180700,"l":177600,"c":177900,"f":30509,"g":5043},{"d":"2026-09-29","o":178400,"h":179300,"l":175500,"c":179000,"f":14638,"g":-9785},{"d":"2026-09-30","o":179800,"h":179900,"l":177700,"c":177800,"f":-47726,"g":-35500},{"d":"2026-10-01","o":179100,"h":184200,"l":178200,"c":183300,"f":50843,"g":63606},{"d":"2026-10-02","o":183000,"h":183750,"l":180600,"c":182600,"f":-70661,"g":7831},{"d":"2026-10-06","o":185200,"h":186800,"l":181100,"c":182400,"f":-59200,"g":5755},{"d":"2026-10-07","o":182800,"h":184000,"l":181200,"c":182600,"f":31798,"g":-10236},{"d":"2026-10-08","o":182000,"h":182300,"l":178900,"c":179000,"f":56532,"g":-114318},{"d":"2026-10-12","o":182000,"h":184400,"l":179700,"c":180300,"f":-78541,"g":87223},{"d":"2026-10-13","o":175700,"h":179800,"l":173700,"c":177900,"f":-18701,"g":102323},{"d":"2026-10-14","o":179900,"h":185000,"l":178300,"c":180700,"f":-49246,"g":75435},{"d":"2026-10-15","o":178700,"h":183500,"l":175200,"c":181600,"f":9584,"g":280321},{"d":"2026-10-16","o":184500,"h":195500,"l":183800,"c":193900,"f":315387,"g":256440},{"d":"2026-10-19","o":193900,"h":198400,"l":189500,"c":196300,"f":-45783,"g":191654},{"d":"2026-10-20","o":195600,"h":202000,"l":195100,"c":195300,"f":-13138,"g":145304},{"d":"2026-10-21","o":200000,"h":203500,"l":196600,"c":197000,"f":8669,"g":6427},{"d":"2026-10-22","o":195700,"h":198400,"l":191200,"c":193500,"f":53579,"g":35845},{"d":"2026-10-23","o":192900,"h":195300,"l":190400,"c":192600,"f":-15458,"g":86405},{"d":"2026-10-26","o":192900,"h":196900,"l":188000,"c":190000,"f":-45985,"g":54764},{"d":"2026-10-27","o":190400,"h":193300,"l":187500,"c":188900,"f":-58626,"g":-1745},{"d":"2026-10-28","o":189600,"h":194200,"l":189200,"c":189900,"f":-37381,"g":26531},{"d":"2026-10-29","o":190300,"h":192800,"l":187700,"c":190600,"f":-49894,"g":27787},{"d":"2026-10-30","o":191200,"h":193500,"l":188200,"c":190200,"f":-66793,"g":144804},{"d":"2026-11-02","o":190100,"h":195400,"l":189200,"c":192900,"f":-23028,"g":21626},{"d":"2026-11-03","o":191600,"h":194000,"l":189500,"c":190500,"f":-42168,"g":28114},{"d":"2026-11-04","o":190700,"h":202500,"l":187500,"c":202000,"f":-76890,"g":383815},{"d":"2026-11-05","o":207500,"h":216000,"l":206000,"c":215000,"f":26488,"g":1042520},{"d":"2026-11-06","o":205000,"h":214500,"l":203500,"c":208500,"f":-233806,"g":371814},{"d":"2026-11-09","o":211500,"h":215000,"l":206500,"c":211000,"f":-35323,"g":95410},{"d":"2026-11-10","o":211000,"h":213000,"l":201500,"c":204500,"f":57989,"g":-31377},{"d":"2026-11-11","o":205500,"h":216000,"l":205000,"c":206500,"f":93199,"g":-24229},{"d":"2026-11-12","o":208500,"h":213000,"l":205000,"c":210500,"f":51050,"g":-13744},{"d":"2026-11-13","o":208500,"h":215000,"l":207000,"c":213500,"f":-9149,"g":166776},{"d":"2026-11-16","o":216000,"h":219000,"l":212500,"c":214000,"f":-22097,"g":122839},{"d":"2026-11-17","o":214000,"h":216500,"l":210500,"c":211000,"f":-23989,"g":66368},{"d":"2026-11-18","o":210000,"h":213000,"l":206500,"c":207500,"f":35508,"g":-29935},{"d":"2026-11-19","o":207500,"h":215000,"l":207000,"c":214500,"f":74695,"g":71364},{"d":"2026-11-20","o":211000,"h":216500,"l":211000,"c":212500,"f":104189,"g":25368},{"d":"2026-11-23","o":208500,"h":209000,"l":199000,"c":202500,"f":-27363,"g":95482},{"d":"2026-11-24","o":201500,"h":211000,"l":200000,"c":207000,"f":-9447,"g":56969},{"d":"2026-11-25","o":212000,"h":217000,"l":211000,"c":215000,"f":132230,"g":164979},{"d":"2026-11-26","o":215500,"h":220000,"l":213000,"c":216500,"f":-40448,"g":78248},{"d":"2026-11-27","o":220000,"h":223000,"l":218000,"c":221000,"f":36212,"g":27907},{"d":"2026-11-30","o":220500,"h":223000,"l":217000,"c":222000,"f":96479,"g":-92350},{"d":"2026-12-01","o":220000,"h":226000,"l":219000,"c":222000,"f":67393,"g":6489},{"d":"2026-12-02","o":225000,"h":225000,"l":218500,"c":222000,"f":159285,"g":-160436},{"d":"2026-12-03","o":226500,"h":227500,"l":215500,"c":218000,"f":58652,"g":-166723},{"d":"2026-12-04","o":217000,"h":220000,"l":215500,"c":217500,"f":241809,"g":-134467},{"d":"2026-12-07","o":219000,"h":221500,"l":216000,"c":217500,"f":50693,"g":-2219},{"d":"2026-12-08","o":217500,"h":220000,"l":213000,"c":219500,"f":14558,"g":31929},{"d":"2026-12-09","o":217000,"h":223000,"l":216000,"c":222000,"f":85269,"g":10804},{"d":"2026-12-10","o":220000,"h":223000,"l":218500,"c":222000,"f":114878,"g":-83877},{"d":"2026-12-11","o":219000,"h":222000,"l":216500,"c":218500,"f":44749,"g":-6159},{"d":"2026-12-14","o":219000,"h":227000,"l":217000,"c":226500,"f":133770,"g":65180},{"d":"2026-12-15","o":228000,"h":229000,"l":210500,"c":214500,"f":-144882,"g":-13093}],"196170":[{"d":"2026-09-17","o":258500,"h":260000,"l":252000,"c":254500,"f":-14854,"g":-35366},{"d":"2026-09-18","o":256000,"h":258000,"l":252500,"c":254000,"f":-21548,"g":-4775},{"d":"2026-09-21","o":255500,"h":260000,"l":253500,"c":256000,"f":-7932,"g":8362},{"d":"2026-09-22","o":257000,"h":257500,"l":247500,"c":249500,"f":-8925,"g":-50082},{"d":"2026-09-23","o":250000,"h":257500,"l":248500,"c":251500,"f":16785,"g":-14818},{"d":"2026-09-28","o":256500,"h":260000,"l":250500,"c":251000,"f":-12947,"g":20848},{"d":"2026-09-29","o":250000,"h":255000,"l":244000,"c":254500,"f":14870,"g":31806},{"d":"2026-09-30","o":253500,"h":259500,"l":252500,"c":255500,"f":41422,"g":16230},{"d":"2026-10-01","o":253500,"h":266000,"l":251500,"c":264500,"f":14359,"g":146756},{"d":"2026-10-02","o":263500,"h":268000,"l":257000,"c":259500,"f":-29053,"g":-12093},{"d":"2026-10-06","o":259000,"h":266500,"l":256500,"c":264000,"f":-390,"g":-31202},{"d":"2026-10-07","o":265000,"h":265500,"l":253500,"c":254500,"f":-36516,"g":-12314},{"d":"2026-10-08","o":239000,"h":246000,"l":234500,"c":240500,"f":32447,"g":13172},{"d":"2026-10-12","o":238000,"h":241000,"l":227500,"c":228500,"f":85794,"g":-43574},{"d":"2026-10-13","o":220000,"h":228000,"l":217500,"c":223000,"f":89164,"g":32589},{"d":"2026-10-14","o":223500,"h":229500,"l":222000,"c":222500,"f":49852,"g":-40888},{"d":"2026-10-15","o":214000,"h":218000,"l":208000,"c":208000,"f":88428,"g":49692},{"d":"2026-10-16","o":214500,"h":240500,"l":214500,"c":234000,"f":133740,"g":68854},{"d":"2026-10-19","o":232000,"h":239500,"l":229000,"c":239500,"f":5181,"g":28183},{"d":"2026-10-20","o":233500,"h":238000,"l":226000,"c":228000,"f":38953,"g":-15462},{"d":"2026-10-21","o":236000,"h":243500,"l":235000,"c":239000,"f":10484,"g":70947},{"d":"2026-10-22","o":238500,"h":239000,"l":227500,"c":230000,"f":-8997,"g":4288},{"d":"2026-10-23","o":227500,"h":229000,"l":220500,"c":222000,"f":2422,"g":-5982},{"d":"2026-10-26","o":217000,"h":224500,"l":216500,"c":218000,"f":26600,"g":8165},{"d":"2026-10-27","o":220500,"h":229500,"l":217000,"c":219000,"f":-21891,"g":44322},{"d":"2026-10-28","o":219500,"h":228500,"l":219000,"c":223500,"f":23945,"g":17839},{"d":"2026-10-29","o":225000,"h":226500,"l":216500,"c":224000,"f":22303,"g":-6263},{"d":"2026-10-30","o":222500,"h":223000,"l":208500,"c":209000,"f":14663,"g":-56321},{"d":"2026-11-02","o":206500,"h":216500,"l":206500,"c":213500,"f":27148,"g":13242},{"d":"2026-11-03","o":209500,"h":220500,"l":209500,"c":215500,"f":38392,"g":-27422},{"d":"2026-11-04","o":213500,"h":213500,"l":193100,"c":205000,"f":-106503,"g":-54148},{"d":"2026-11-05","o":213500,"h":224000,"l":209500,"c":211500,"f":77585,"g":69617},{"d":"2026-11-06","o":194400,"h":204000,"l":193600,"c":201000,"f":-45644,"g":97434},{"d":"2026-11-09","o":196000,"h":198300,"l":152500,"c":166900,"f":137053,"g":-174187},{"d":"2026-11-10","o":173400,"h":181900,"l":172500,"c":174900,"f":121489,"g":8466},{"d":"2026-11-11","o":175000,"h":186500,"l":173400,"c":183600,"f":139808,"g":-37449},{"d":"2026-11-12","o":181400,"h":184700,"l":174400,"c":175600,"f":50754,"g":-108094},{"d":"2026-11-13","o":177500,"h":187900,"l":175500,"c":177200,"f":50072,"g":-7737},{"d":"2026-11-16","o":178000,"h":180700,"l":171100,"c":171300,"f":12510,"g":-11376},{"d":"2026-11-17","o":169700,"h":177100,"l":168100,"c":172800,"f":18467,"g":44353},{"d":"2026-11-18","o":173100,"h":177000,"l":168700,"c":171800,"f":-6889,"g":19704},{"d":"2026-11-19","o":172000,"h":174400,"l":166000,"c":173300,"f":-6322,"g":-20337},{"d":"2026-11-20","o":172800,"h":181700,"l":171500,"c":173600,"f":-44554,"g":76534},{"d":"2026-11-23","o":170800,"h":173900,"l":164500,"c":169000,"f":-4716,"g":47348},{"d":"2026-11-24","o":170400,"h":172900,"l":158000,"c":158200,"f":-7352,"g":-331631},{"d":"2026-11-25","o":158400,"h":172800,"l":158400,"c":166200,"f":277558,"g":64288},{"d":"2026-11-26","o":166900,"h":177900,"l":166800,"c":171400,"f":2182,"g":36107},{"d":"2026-11-27","o":173300,"h":189000,"l":173300,"c":188100,"f":-10322,"g":181092},{"d":"2026-11-30","o":192100,"h":194000,"l":185900,"c":193900,"f":-29345,"g":48977},{"d":"2026-12-01","o":191800,"h":199900,"l":189200,"c":192100,"f":26840,"g":-45579},{"d":"2026-12-02","o":190100,"h":195000,"l":187600,"c":188300,"f":49907,"g":-74464},{"d":"2026-12-03","o":193300,"h":195000,"l":190300,"c":192600,"f":7861,"g":18896},{"d":"2026-12-04","o":193700,"h":196600,"l":181000,"c":183100,"f":40989,"g":-102774},{"d":"2026-12-07","o":183200,"h":187200,"l":178900,"c":180100,"f":39296,"g":-42463},{"d":"2026-12-08","o":176400,"h":183500,"l":167300,"c":182700,"f":4269,"g":33143},{"d":"2026-12-09","o":180100,"h":184000,"l":176000,"c":179100,"f":-24118,"g":17548},{"d":"2026-12-10","o":183300,"h":185500,"l":178200,"c":180200,"f":200981,"g":-243191},{"d":"2026-12-11","o":173300,"h":173400,"l":168250,"c":170300,"f":-47901,"g":-69831},{"d":"2026-12-14","o":170300,"h":186300,"l":169500,"c":183600,"f":101584,"g":112388},{"d":"2026-12-15","o":182900,"h":185600,"l":171000,"c":178700,"f":-47807,"g":-29729}],"298380":[{"d":"2026-09-17","o":57900,"h":59200,"l":57200,"c":57600,"f":30752,"g":-7725},{"d":"2026-09-18","o":57700,"h":57900,"l":55600,"c":56200,"f":51658,"g":-122169},{"d":"2026-09-21","o":55300,"h":55600,"l":53300,"c":53600,"f":117138,"g":-87948},{"d":"2026-09-22","o":53300,"h":53400,"l":50500,"c":51100,"f":116749,"g":-130410},{"d":"2026-09-23","o":49700,"h":51700,"l":49350,"c":50700,"f":150104,"g":-134267},{"d":"2026-09-28","o":51900,"h":52100,"l":49700,"c":49750,"f":-11302,"g":-18815},{"d":"2026-09-29","o":49400,"h":49450,"l":48050,"c":49250,"f":76296,"g":-50041},{"d":"2026-09-30","o":49050,"h":50200,"l":48250,"c":48600,"f":-912,"g":-25123},{"d":"2026-10-01","o":48300,"h":53800,"l":47350,"c":53700,"f":19872,"g":78251},{"d":"2026-10-02","o":53600,"h":54700,"l":50000,"c":51800,"f":-67244,"g":-600},{"d":"2026-10-06","o":51900,"h":54100,"l":51100,"c":53000,"f":-40474,"g":-7715},{"d":"2026-10-07","o":53700,"h":54200,"l":50300,"c":50400,"f":-133201,"g":1608},{"d":"2026-10-08","o":50100,"h":50300,"l":47650,"c":48150,"f":19147,"g":-98502},{"d":"2026-10-12","o":47700,"h":48450,"l":44850,"c":45000,"f":-9061,"g":-13226},{"d":"2026-10-13","o":43900,"h":44000,"l":41700,"c":43400,"f":-22593,"g":38941},{"d":"2026-10-14","o":43100,"h":44400,"l":42450,"c":43050,"f":28738,"g":-30545},{"d":"2026-10-15","o":41200,"h":41850,"l":39350,"c":39350,"f":-12232,"g":106318},{"d":"2026-10-16","o":40950,"h":44800,"l":40950,"c":43700,"f":76380,"g":-23409},{"d":"2026-10-19","o":42950,"h":47600,"l":42300,"c":47050,"f":-79551,"g":95277},{"d":"2026-10-20","o":45650,"h":46400,"l":43700,"c":44450,"f":2500,"g":-17138},{"d":"2026-10-21","o":45700,"h":47400,"l":45250,"c":46600,"f":-16388,"g":5958},{"d":"2026-10-22","o":46500,"h":46750,"l":44100,"c":44400,"f":-15874,"g":-7523},{"d":"2026-10-23","o":44050,"h":46500,"l":42750,"c":45950,"f":-60589,"g":35614},{"d":"2026-10-26","o":42800,"h":43500,"l":40500,"c":41200,"f":5026,"g":-48556},{"d":"2026-10-27","o":41000,"h":42600,"l":40450,"c":41050,"f":34003,"g":247},{"d":"2026-10-28","o":40900,"h":42800,"l":40900,"c":42000,"f":65864,"g":-74238},{"d":"2026-10-29","o":42050,"h":42450,"l":40250,"c":41150,"f":85451,"g":-77954},{"d":"2026-10-30","o":40300,"h":40800,"l":38250,"c":38800,"f":72775,"g":-94653},{"d":"2026-11-02","o":38900,"h":40350,"l":38600,"c":39650,"f":-13944,"g":-9185},{"d":"2026-11-03","o":39000,"h":39550,"l":38000,"c":38350,"f":52579,"g":-72627},{"d":"2026-11-04","o":38350,"h":38800,"l":35650,"c":38800,"f":119362,"g":-109966},{"d":"2026-11-05","o":39750,"h":43950,"l":38850,"c":39250,"f":59268,"g":-36419},{"d":"2026-11-06","o":35700,"h":37500,"l":35000,"c":36750,"f":-24993,"g":122355},{"d":"2026-11-09","o":35900,"h":37550,"l":33900,"c":35200,"f":7661,"g":29810},{"d":"2026-11-10","o":36750,"h":39100,"l":36050,"c":37100,"f":-7798,"g":21323},{"d":"2026-11-11","o":37200,"h":42850,"l":37200,"c":42300,"f":-214274,"g":339363},{"d":"2026-11-12","o":41900,"h":43650,"l":39900,"c":40450,"f":-11022,"g":-80993},{"d":"2026-11-13","o":41100,"h":44500,"l":40300,"c":41350,"f":-18591,"g":12308},{"d":"2026-11-16","o":41300,"h":42100,"l":37950,"c":38350,"f":51928,"g":-81311},{"d":"2026-11-17","o":37600,"h":39850,"l":37300,"c":37500,"f":36976,"g":-42206},{"d":"2026-11-18","o":38050,"h":38750,"l":35750,"c":36500,"f":-13504,"g":-65993},{"d":"2026-11-19","o":36300,"h":37850,"l":35050,"c":37750,"f":21369,"g":11670},{"d":"2026-11-20","o":36500,"h":37200,"l":34850,"c":35050,"f":82058,"g":-119826},{"d":"2026-11-23","o":34000,"h":34850,"l":32400,"c":34100,"f":-24599,"g":32641},{"d":"2026-11-24","o":34350,"h":35400,"l":33500,"c":33600,"f":-7637,"g":10869},{"d":"2026-11-25","o":34450,"h":36700,"l":33550,"c":34700,"f":23479,"g":42677},{"d":"2026-11-26","o":35500,"h":38600,"l":35350,"c":37550,"f":-41357,"g":57203},{"d":"2026-11-27","o":38000,"h":47950,"l":38000,"c":47900,"f":-304929,"g":402047},{"d":"2026-11-30","o":47550,"h":50600,"l":46750,"c":50500,"f":-285619,"g":220957},{"d":"2026-12-01","o":49900,"h":53000,"l":47850,"c":48800,"f":-116751,"g":-43828},{"d":"2026-12-02","o":48000,"h":50100,"l":46350,"c":46600,"f":-56917,"g":-78037},{"d":"2026-12-03","o":49000,"h":49700,"l":47050,"c":48050,"f":-60265,"g":-35355},{"d":"2026-12-04","o":48150,"h":49300,"l":44200,"c":44850,"f":6370,"g":-92646},{"d":"2026-12-07","o":46600,"h":50500,"l":44700,"c":46100,"f":-231887,"g":-26251},{"d":"2026-12-08","o":43700,"h":50200,"l":39350,"c":50200,"f":-258520,"g":330855},{"d":"2026-12-09","o":48600,"h":50400,"l":46350,"c":47950,"f":-353106,"g":160509},{"d":"2026-12-10","o":48700,"h":50200,"l":45850,"c":46700,"f":21728,"g":-198638},{"d":"2026-12-11","o":44150,"h":45300,"l":41650,"c":43450,"f":-34683,"g":-80870},{"d":"2026-12-14","o":43000,"h":54800,"l":43000,"c":53700,"f":99640,"g":111303},{"d":"2026-12-15","o":52600,"h":55800,"l":48850,"c":52900,"f":-368850,"g":68664}],"141080":[{"d":"2026-09-17","o":83300,"h":84500,"l":82100,"c":82800,"f":28573,"g":-46262},{"d":"2026-09-18","o":83600,"h":83700,"l":81600,"c":81900,"f":-17753,"g":-7588},{"d":"2026-09-21","o":81900,"h":82900,"l":80600,"c":81600,"f":38940,"g":-22323},{"d":"2026-09-22","o":82200,"h":82300,"l":79900,"c":80100,"f":-11158,"g":-1686},{"d":"2026-09-23","o":80200,"h":83000,"l":80000,"c":80700,"f":6388,"g":-20144},{"d":"2026-09-28","o":83400,"h":83500,"l":79100,"c":79400,"f":-30755,"g":-48169},{"d":"2026-09-29","o":79000,"h":80600,"l":77300,"c":79800,"f":11671,"g":-34201},{"d":"2026-09-30","o":79500,"h":81600,"l":78900,"c":80200,"f":-1929,"g":228},{"d":"2026-10-01","o":79500,"h":86200,"l":78200,"c":86000,"f":-524,"g":72393},{"d":"2026-10-02","o":86000,"h":87800,"l":81700,"c":83000,"f":-94414,"g":6918},{"d":"2026-10-06","o":82300,"h":86600,"l":82100,"c":84500,"f":-15807,"g":492},{"d":"2026-10-07","o":86200,"h":86200,"l":79300,"c":79400,"f":-82904,"g":-38212},{"d":"2026-10-08","o":79200,"h":79400,"l":73300,"c":74000,"f":-16784,"g":-147378},{"d":"2026-10-12","o":72500,"h":74000,"l":68100,"c":68200,"f":49915,"g":-41466},{"d":"2026-10-13","o":66000,"h":66600,"l":63100,"c":65000,"f":24925,"g":241},{"d":"2026-10-14","o":65100,"h":68700,"l":64900,"c":66200,"f":30718,"g":-29421},{"d":"2026-10-15","o":63000,"h":64800,"l":61300,"c":61300,"f":29149,"g":19599},{"d":"2026-10-16","o":63500,"h":70400,"l":63500,"c":68500,"f":48826,"g":9907},{"d":"2026-10-19","o":67700,"h":72800,"l":67100,"c":71000,"f":40557,"g":-24420},{"d":"2026-10-20","o":69200,"h":71700,"l":67700,"c":68800,"f":16272,"g":-926},{"d":"2026-10-21","o":71100,"h":73200,"l":69900,"c":71300,"f":1060,"g":-17950},{"d":"2026-10-22","o":70500,"h":71500,"l":68400,"c":68700,"f":34277,"g":-25543},{"d":"2026-10-23","o":68000,"h":69200,"l":66700,"c":67900,"f":39069,"g":-35064},{"d":"2026-10-26","o":66400,"h":68200,"l":64700,"c":65000,"f":54562,"g":-62243},{"d":"2026-10-27","o":65600,"h":67300,"l":63200,"c":64100,"f":10840,"g":-29184},{"d":"2026-10-28","o":64300,"h":67400,"l":64300,"c":66300,"f":74497,"g":-73643},{"d":"2026-10-29","o":66200,"h":66400,"l":62800,"c":64000,"f":83127,"g":-89643},{"d":"2026-10-30","o":63400,"h":64000,"l":60400,"c":60600,"f":37637,"g":-25287},{"d":"2026-11-02","o":60600,"h":62400,"l":60500,"c":62000,"f":13794,"g":-12986},{"d":"2026-11-03","o":60800,"h":62400,"l":59400,"c":60300,"f":47539,"g":-44912},{"d":"2026-11-04","o":59900,"h":60500,"l":55400,"c":60200,"f":29913,"g":-30768},{"d":"2026-11-05","o":61700,"h":67800,"l":61200,"c":63100,"f":-40489,"g":79150},{"d":"2026-11-06","o":59500,"h":60200,"l":56500,"c":59900,"f":-77449,"g":67646},{"d":"2026-11-09","o":58400,"h":60000,"l":54100,"c":55800,"f":66539,"g":-71684},{"d":"2026-11-10","o":58800,"h":60700,"l":57200,"c":59200,"f":23122,"g":-12023},{"d":"2026-11-11","o":58800,"h":66100,"l":58700,"c":65800,"f":-156942,"g":211488},{"d":"2026-11-12","o":64900,"h":67200,"l":61600,"c":63200,"f":-28311,"g":9601},{"d":"2026-11-13","o":63900,"h":68200,"l":61800,"c":63200,"f":-1176,"g":-8490},{"d":"2026-11-16","o":62100,"h":63100,"l":54200,"c":55300,"f":-22694,"g":-92541},{"d":"2026-11-17","o":53900,"h":56500,"l":53200,"c":53400,"f":50593,"g":-57286},{"d":"2026-11-18","o":54400,"h":56300,"l":52900,"c":54600,"f":29266,"g":-39990},{"d":"2026-11-19","o":54400,"h":56600,"l":52400,"c":55900,"f":40967,"g":-18892},{"d":"2026-11-20","o":53800,"h":55000,"l":51500,"c":51700,"f":52986,"g":-99565},{"d":"2026-11-23","o":50700,"h":51600,"l":48650,"c":51300,"f":12240,"g":16889},{"d":"2026-11-24","o":52700,"h":53700,"l":50900,"c":51400,"f":2340,"g":31202},{"d":"2026-11-25","o":52000,"h":55000,"l":51000,"c":52200,"f":-28436,"g":31090},{"d":"2026-11-26","o":53100,"h":59300,"l":53100,"c":57500,"f":-46366,"g":48760},{"d":"2026-11-27","o":58000,"h":70000,"l":58000,"c":69200,"f":-206882,"g":246174},{"d":"2026-11-30","o":68900,"h":71000,"l":67600,"c":70000,"f":-103212,"g":66302},{"d":"2026-12-01","o":68800,"h":72500,"l":66300,"c":67700,"f":-49344,"g":-13931},{"d":"2026-12-02","o":67000,"h":71100,"l":66600,"c":67800,"f":10352,"g":-18469},{"d":"2026-12-03","o":69400,"h":71500,"l":68600,"c":70000,"f":-36329,"g":24336},{"d":"2026-12-04","o":69700,"h":70700,"l":63300,"c":64300,"f":31175,"g":-49262},{"d":"2026-12-07","o":64300,"h":67900,"l":63000,"c":64100,"f":-33726,"g":25136},{"d":"2026-12-08","o":61100,"h":67200,"l":55900,"c":66400,"f":-19072,"g":57786},{"d":"2026-12-09","o":65400,"h":68600,"l":63600,"c":66100,"f":-57183,"g":34585},{"d":"2026-12-10","o":67400,"h":69300,"l":63800,"c":64400,"f":64928,"g":-133108},{"d":"2026-12-11","o":61200,"h":63600,"l":58600,"c":61300,"f":14457,"g":-21010},{"d":"2026-12-14","o":61400,"h":72100,"l":61400,"c":69700,"f":74308,"g":73507},{"d":"2026-12-15","o":70300,"h":73800,"l":67000,"c":72400,"f":-198015,"g":134689}],"058610":[{"d":"2026-09-17","o":98400,"h":99700,"l":96200,"c":99100,"f":-21787,"g":-10603},{"d":"2026-09-18","o":100200,"h":100500,"l":98400,"c":99100,"f":18088,"g":-12510},{"d":"2026-09-21","o":98900,"h":100900,"l":97500,"c":100500,"f":26501,"g":-40467},{"d":"2026-09-22","o":100700,"h":100800,"l":98000,"c":99100,"f":-12450,"g":-19657},{"d":"2026-09-23","o":103300,"h":105400,"l":99600,"c":100900,"f":-33565,"g":26608},{"d":"2026-09-28","o":99600,"h":100600,"l":96700,"c":96800,"f":709,"g":-39928},{"d":"2026-09-29","o":99200,"h":99500,"l":96200,"c":97800,"f":-9598,"g":-4400},{"d":"2026-09-30","o":97000,"h":98600,"l":96400,"c":97100,"f":13059,"g":-7826},{"d":"2026-10-01","o":98100,"h":100500,"l":96500,"c":100200,"f":38338,"g":11238},{"d":"2026-10-02","o":99600,"h":104600,"l":99000,"c":103400,"f":42967,"g":9552},{"d":"2026-10-06","o":102500,"h":109700,"l":101600,"c":107000,"f":91246,"g":-11440},{"d":"2026-10-07","o":105200,"h":107200,"l":99400,"c":99900,"f":-11926,"g":-8189},{"d":"2026-10-08","o":100500,"h":101700,"l":97200,"c":97300,"f":40324,"g":-92211},{"d":"2026-10-12","o":96400,"h":96400,"l":87000,"c":87400,"f":-46022,"g":-68858},{"d":"2026-10-13","o":84300,"h":87600,"l":81100,"c":85600,"f":32409,"g":-10979},{"d":"2026-10-14","o":85600,"h":86500,"l":82500,"c":83800,"f":6457,"g":-28665},{"d":"2026-10-15","o":78000,"h":80000,"l":72600,"c":72800,"f":42935,"g":-19826},{"d":"2026-10-16","o":77500,"h":81300,"l":77100,"c":79100,"f":28626,"g":-7604},{"d":"2026-10-19","o":76400,"h":85300,"l":76300,"c":85200,"f":122,"g":12349},{"d":"2026-10-20","o":85600,"h":87800,"l":80800,"c":81000,"f":-80469,"g":28102},{"d":"2026-10-21","o":83300,"h":84200,"l":81400,"c":84200,"f":-3692,"g":-1769},{"d":"2026-10-22","o":83800,"h":85500,"l":78300,"c":79500,"f":21254,"g":-30575},{"d":"2026-10-23","o":77700,"h":79300,"l":75200,"c":77700,"f":19157,"g":1576},{"d":"2026-10-26","o":79200,"h":82900,"l":77100,"c":78700,"f":-54520,"g":23408},{"d":"2026-10-27","o":78600,"h":82300,"l":77900,"c":81800,"f":-2127,"g":56475},{"d":"2026-10-28","o":82600,"h":90700,"l":81900,"c":89400,"f":29561,"g":31501},{"d":"2026-10-29","o":87900,"h":89300,"l":85300,"c":87500,"f":-39444,"g":42219},{"d":"2026-10-30","o":84400,"h":87200,"l":80600,"c":80600,"f":-17008,"g":-689},{"d":"2026-11-02","o":80200,"h":86000,"l":80000,"c":85500,"f":895,"g":28334},{"d":"2026-11-03","o":83900,"h":84100,"l":77400,"c":78700,"f":7592,"g":-60244},{"d":"2026-11-04","o":79500,"h":80800,"l":74200,"c":79400,"f":35067,"g":-49275},{"d":"2026-11-05","o":78000,"h":79700,"l":73000,"c":73800,"f":34828,"g":-32579},{"d":"2026-11-06","o":66800,"h":76600,"l":65700,"c":74200,"f":-6891,"g":40477},{"d":"2026-11-09","o":70000,"h":73800,"l":68000,"c":70100,"f":12556,"g":11623},{"d":"2026-11-10","o":73500,"h":76000,"l":70800,"c":72600,"f":-13451,"g":2014},{"d":"2026-11-11","o":74400,"h":80800,"l":73500,"c":78900,"f":6604,"g":38985},{"d":"2026-11-12","o":77100,"h":79100,"l":63900,"c":65400,"f":-201264,"g":-85426},{"d":"2026-11-13","o":67000,"h":76100,"l":66400,"c":71600,"f":166576,"g":8463},{"d":"2026-11-16","o":73100,"h":75300,"l":69200,"c":69900,"f":-27834,"g":9186},{"d":"2026-11-17","o":68300,"h":70000,"l":67300,"c":67500,"f":-5835,"g":11232},{"d":"2026-11-18","o":68900,"h":78000,"l":67900,"c":77100,"f":14156,"g":54954},{"d":"2026-11-19","o":76000,"h":79700,"l":72100,"c":78500,"f":-69300,"g":59060},{"d":"2026-11-20","o":75400,"h":79300,"l":72600,"c":72800,"f":-47850,"g":8107},{"d":"2026-11-23","o":70700,"h":75800,"l":69700,"c":74300,"f":-66054,"g":66887},{"d":"2026-11-24","o":76100,"h":91700,"l":76100,"c":85700,"f":25676,"g":176897},{"d":"2026-11-25","o":88700,"h":93500,"l":88600,"c":89100,"f":-83298,"g":86090},{"d":"2026-11-26","o":90500,"h":93300,"l":88100,"c":91600,"f":-37143,"g":77897},{"d":"2026-11-27","o":93000,"h":94600,"l":89600,"c":93500,"f":-48922,"g":56228},{"d":"2026-11-30","o":99500,"h":100900,"l":94600,"c":98700,"f":62332,"g":24543},{"d":"2026-12-01","o":97000,"h":106200,"l":95600,"c":101300,"f":49950,"g":-34349},{"d":"2026-12-02","o":101100,"h":102600,"l":95600,"c":96600,"f":35712,"g":-25616},{"d":"2026-12-03","o":98300,"h":99800,"l":97100,"c":98900,"f":35049,"g":-23624},{"d":"2026-12-04","o":98600,"h":98600,"l":88600,"c":90000,"f":66393,"g":-94690},{"d":"2026-12-07","o":99100,"h":103500,"l":95200,"c":97000,"f":-53863,"g":5242},{"d":"2026-12-08","o":98500,"h":102800,"l":96000,"c":102400,"f":-53877,"g":6417},{"d":"2026-12-09","o":100800,"h":107000,"l":99400,"c":102400,"f":12941,"g":90609},{"d":"2026-12-10","o":108800,"h":115600,"l":105500,"c":110400,"f":43881,"g":-10355},{"d":"2026-12-11","o":107800,"h":114800,"l":107100,"c":111500,"f":-75022,"g":25799},{"d":"2026-12-14","o":112800,"h":113700,"l":104200,"c":109000,"f":-73400,"g":16763},{"d":"2026-12-15","o":111400,"h":118400,"l":108100,"c":116600,"f":49600,"g":28198}],"006400":[{"d":"2026-09-17","o":546000,"h":547000,"l":536000,"c":545000,"f":-24647,"g":-7539},{"d":"2026-09-18","o":550000,"h":552000,"l":538000,"c":542000,"f":-60841,"g":17702},{"d":"2026-09-21","o":546000,"h":546000,"l":528000,"c":536000,"f":-61279,"g":-43527},{"d":"2026-09-22","o":539000,"h":542000,"l":526000,"c":531000,"f":-14873,"g":-41511},{"d":"2026-09-23","o":529000,"h":529000,"l":510000,"c":521000,"f":23272,"g":-86459},{"d":"2026-09-28","o":525000,"h":540000,"l":524000,"c":528000,"f":79555,"g":10365},{"d":"2026-09-29","o":526000,"h":527000,"l":505000,"c":517000,"f":-25152,"g":-65637},{"d":"2026-09-30","o":519000,"h":525000,"l":510000,"c":513000,"f":-14994,"g":1236},{"d":"2026-10-01","o":510000,"h":518000,"l":503000,"c":517000,"f":-16949,"g":9143},{"d":"2026-10-02","o":512000,"h":530000,"l":508000,"c":529000,"f":20425,"g":41173},{"d":"2026-10-06","o":537000,"h":577000,"l":535000,"c":577000,"f":177790,"g":146391},{"d":"2026-10-07","o":571000,"h":575000,"l":556000,"c":557000,"f":6365,"g":2454},{"d":"2026-10-08","o":580000,"h":591000,"l":566000,"c":567000,"f":-20515,"g":89135},{"d":"2026-10-12","o":587000,"h":597000,"l":553000,"c":561000,"f":-93904,"g":35194},{"d":"2026-10-13","o":540000,"h":565000,"l":511000,"c":565000,"f":-158392,"g":54093},{"d":"2026-10-14","o":562000,"h":600000,"l":559000,"c":596000,"f":42949,"g":160741},{"d":"2026-10-15","o":566000,"h":573000,"l":523000,"c":525000,"f":-329269,"g":-5434},{"d":"2026-10-16","o":550000,"h":550000,"l":526000,"c":530000,"f":-89492,"g":-41340},{"d":"2026-10-19","o":513000,"h":593000,"l":510000,"c":591000,"f":189884,"g":201650},{"d":"2026-10-20","o":587000,"h":595000,"l":548000,"c":555000,"f":-64724,"g":-39216},{"d":"2026-10-21","o":567000,"h":574000,"l":547000,"c":557000,"f":-139079,"g":-24260},{"d":"2026-10-22","o":550000,"h":554000,"l":505000,"c":515000,"f":-83497,"g":-114905},{"d":"2026-10-23","o":501000,"h":509000,"l":475000,"c":484500,"f":-68888,"g":-40511},{"d":"2026-10-26","o":480500,"h":504000,"l":471500,"c":484000,"f":-12796,"g":1512},{"d":"2026-10-27","o":495000,"h":520000,"l":484500,"c":513000,"f":15345,"g":75668},{"d":"2026-10-28","o":514000,"h":536000,"l":508000,"c":533000,"f":-69418,"g":120364},{"d":"2026-10-29","o":546000,"h":563000,"l":512000,"c":539000,"f":-150892,"g":100956},{"d":"2026-10-30","o":532000,"h":555000,"l":527000,"c":535000,"f":-64001,"g":173427},{"d":"2026-11-02","o":543000,"h":546000,"l":527000,"c":542000,"f":-120847,"g":-10014},{"d":"2026-11-03","o":540000,"h":553000,"l":488000,"c":497500,"f":-155959,"g":-167868},{"d":"2026-11-04","o":499500,"h":550000,"l":462000,"c":550000,"f":100586,"g":149381},{"d":"2026-11-05","o":545000,"h":549000,"l":504000,"c":510000,"f":2003,"g":-26679},{"d":"2026-11-06","o":468000,"h":487000,"l":460000,"c":474500,"f":-53313,"g":-49364},{"d":"2026-11-09","o":456000,"h":463250,"l":406000,"c":409000,"f":-168584,"g":-157365},{"d":"2026-11-10","o":433000,"h":458000,"l":433000,"c":449000,"f":141359,"g":106217},{"d":"2026-11-11","o":450500,"h":480000,"l":449000,"c":480000,"f":66910,"g":35664},{"d":"2026-11-12","o":474000,"h":486000,"l":459000,"c":466500,"f":-10697,"g":19716},{"d":"2026-11-13","o":474500,"h":496500,"l":473000,"c":480000,"f":59424,"g":10505},{"d":"2026-11-16","o":495500,"h":512000,"l":459500,"c":463500,"f":-109700,"g":-60132},{"d":"2026-11-17","o":465000,"h":475500,"l":439500,"c":441000,"f":-60879,"g":-39418},{"d":"2026-11-18","o":452000,"h":457000,"l":427000,"c":440500,"f":-77027,"g":-45747},{"d":"2026-11-19","o":434500,"h":437500,"l":408000,"c":430000,"f":-32527,"g":-46095},{"d":"2026-11-20","o":405500,"h":411000,"l":397500,"c":398500,"f":4667,"g":-43226},{"d":"2026-11-23","o":391500,"h":404500,"l":380500,"c":401500,"f":41657,"g":7154},{"d":"2026-11-24","o":412000,"h":458000,"l":407500,"c":431000,"f":92199,"g":231917},{"d":"2026-11-25","o":435000,"h":440500,"l":406500,"c":409000,"f":-6961,"g":-69876},{"d":"2026-11-26","o":429000,"h":448500,"l":416500,"c":421000,"f":-39696,"g":34749},{"d":"2026-11-27","o":422000,"h":453000,"l":421000,"c":452500,"f":50127,"g":161637},{"d":"2026-11-30","o":457500,"h":473000,"l":452000,"c":471500,"f":22837,"g":15630},{"d":"2026-12-01","o":476000,"h":497000,"l":470500,"c":480000,"f":-1466,"g":85743},{"d":"2026-12-02","o":480500,"h":487500,"l":459000,"c":460000,"f":20492,"g":-34561},{"d":"2026-12-03","o":474500,"h":484000,"l":468250,"c":477000,"f":14086,"g":-14305},{"d":"2026-12-04","o":480500,"h":489000,"l":448500,"c":455000,"f":80339,"g":-42937},{"d":"2026-12-07","o":456500,"h":464000,"l":429500,"c":444000,"f":29489,"g":-66357},{"d":"2026-12-08","o":435000,"h":475500,"l":431500,"c":472500,"f":1887,"g":102450},{"d":"2026-12-09","o":465000,"h":480000,"l":457000,"c":461000,"f":-55186,"g":-4894},{"d":"2026-12-10","o":472500,"h":487500,"l":465000,"c":473000,"f":355472,"g":-328779},{"d":"2026-12-11","o":455000,"h":468000,"l":448500,"c":460000,"f":-1547,"g":-52097},{"d":"2026-12-14","o":461000,"h":493000,"l":459000,"c":483000,"f":80357,"g":71661},{"d":"2026-12-15","o":482500,"h":484500,"l":461500,"c":475500,"f":-143508,"g":5040}]},"radar_universe":[{"code":"005930","name":"삼성전자"},{"code":"000660","name":"SK하이닉스"},{"code":"000990","name":"DB하이텍"},{"code":"277810","name":"레인보우로보틱스"},{"code":"108490","name":"로보티즈"},{"code":"056080","name":"유진로봇"},{"code":"373220","name":"LG에너지솔루션"},{"code":"247540","name":"에코프로비엠"},{"code":"086520","name":"에코프로"},{"code":"005490","name":"POSCO홀딩스"},{"code":"035720","name":"카카오"},{"code":"042700","name":"한미반도체"},{"code":"039030","name":"이오테크닉스"},{"code":"454910","name":"두산로보틱스"},{"code":"090460","name":"비에이치"},{"code":"003670","name":"포스코퓨처엠"},{"code":"035420","name":"NAVER"},{"code":"005380","name":"현대차"},{"code":"000270","name":"기아"},{"code":"068270","name":"셀트리온"},{"code":"196170","name":"알테오젠"},{"code":"298380","name":"에이비엘바이오"},{"code":"141080","name":"리가켐바이오"},{"code":"058610","name":"에스피지"},{"code":"006400","name":"삼성SDI"}]}</script>
+
+<script>
+(function () {
+  const SEED = JSON.parse(document.getElementById('seed-data').textContent || '{}');
+
+  // 정적 스냅샷 표시
+  const note = document.getElementById('snapshotNote');
+  const label = SEED.snapshot_label || '기준 데이터: -';
+  const bd = SEED.bizdate || '';
+  const bdLabel = bd.length === 8 ? `${bd.slice(0,4)}.${bd.slice(4,6)}.${bd.slice(6,8)}` : '';
+  note.innerHTML = `⏱ ${label}` + (bdLabel ? ` <span>· ${bdLabel} 종가·수급 기준 · 자동 갱신되지 않는 정적 페이지</span>` : '');
+
+  // 전체 종목 맵 (관심종목 + 레이더 유니버스)
+  const ALL = {};
+  const order = [];
+  (SEED.watch_stocks || []).concat(SEED.radar_stocks || []).forEach(s => {
+    if (!s || !s.code) return;
+    if (!ALL[s.code]) order.push(s.code);
+    ALL[s.code] = s;
+  });
+
+  const UNIVERSE = SEED.radar_universe || [];
+  const HISTORY = SEED.history || {};
+  const DEFAULT_CODES = (SEED.watch_stocks || []).map(s => s.code);
+
+  let marketData = SEED.market || {};
+  let briefingData = SEED.briefing || {};
+  let radarStocks = SEED.radar_stocks || [];
+  let radarFilter = 'all';
+
+  /* ---------- 시황 ---------- */
+  function clsSign(n) {
+    if (Number(n) > 0) return 'up';
+    if (Number(n) < 0) return 'down';
+    return 'flat';
+  }
+  function fmtNum(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function fmtSigned(n) {
+    const v = Number(n || 0);
+    return (v > 0 ? '+' : '') + v.toLocaleString('ko-KR');
+  }
+
+  function renderMarket() {
+    const usGrid = document.getElementById('usIdxGrid');
+    const krGrid = document.getElementById('krIdxGrid');
+    const us = marketData.us || [];
+    const kr = marketData.kr || [];
+    const fx = marketData.fx;
+
+    const usStatus = (us[0] && us[0].status === 'OPEN') ? '장중' : '마감';
+    const krStatus = (kr[0] && kr[0].status === 'OPEN') ? '장중' : '마감';
+    document.getElementById('usStatusTag').textContent = us.length ? usStatus : '';
+    document.getElementById('krStatusTag').textContent = kr.length ? krStatus : '';
+
+    const idxHtml = (item) => {
+      const cls = clsSign(item.pct);
+      const sign = Number(item.pct) > 0 ? '+' : '';
+      return `
+        <div class="idx-card">
+          <div class="idx-name"><span>${item.name}</span></div>
+          <div class="idx-val mono ${cls}">${item.price || '-'}</div>
+          <div class="idx-chg mono ${cls}">${item.change || ''} (${sign}${item.pct}%)</div>
+        </div>
+      `;
+    };
+
+    usGrid.innerHTML = us.length ? us.map(idxHtml).join('') : '<div class="empty">지수 데이터가 없습니다.</div>';
+    const krList = fx ? kr.concat([fx]) : kr;
+    krGrid.innerHTML = krList.length ? krList.map(idxHtml).join('') : '<div class="empty">지수 데이터가 없습니다.</div>';
+
+    const box = document.getElementById('briefingBox');
+    const b = briefingData || {};
+    if (!(b.us_items || []).length && !(b.kr_items || []).length) {
+      box.innerHTML = '<div class="empty">브리핑 데이터가 없습니다.</div>';
+      return;
+    }
+    const mkCard = (title, items) => (items && items.length) ? `
+      <div class="issue-card">
+        <h3>${title}</h3>
+        <ul class="issue-list">${items.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+    ` : '';
+    box.innerHTML =
+      mkCard(b.us_title || '🇺🇸 미국 증시 핵심 이슈', b.us_items) +
+      mkCard(b.kr_title || '🇰🇷 한국 증시 핵심 이슈', b.kr_items) +
+      mkCard(b.cp_title || '📌 오늘 장전 체크포인트', b.checkpoints);
+  }
+
+  /* ---------- 관심종목 목록 (localStorage) ---------- */
+  function getSavedCodes() {
+    try {
+      const raw = localStorage.getItem('watchlist_codes');
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length) return arr;
+      }
+    } catch (e) {}
+    return DEFAULT_CODES.slice();
+  }
+  function saveCodes(codes) {
+    try { localStorage.setItem('watchlist_codes', JSON.stringify(codes)); } catch (e) {}
+  }
+  function rowsForCodes(codes) {
+    return codes.map(c => ALL[c]).filter(Boolean);
+  }
+
+  /* ---------- 카드 렌더 ---------- */
+  function renderCards(list, targetEl, allowRemove) {
+    if (!list || !list.length) {
+      targetEl.innerHTML = '<div class="empty">조건에 맞는 종목이 없습니다.</div>';
+      return;
+    }
+    targetEl.innerHTML = list.map(s => {
+      const chgCls = clsSign(s.change_pct);
+      const openCls = clsSign(s.open_pct);
+      const openPctTxt = fmtSigned(s.open_pct);
+      const candleBadge = s.candle === '음봉'
+        ? `<span class="badge badge-dip">음봉 (${openPctTxt}%)</span>`
+        : (s.candle === '양봉'
+          ? `<span class="badge badge-bull">양봉 (${openPctTxt}%)</span>`
+          : `<span class="badge badge-flat">보합</span>`);
+      const dualBadge = s.dual ? `<span class="badge badge-dual">쌍끌이</span>` : '';
+      const delBtn = allowRemove
+        ? `<button class="btn-mini btn-del" onclick="RADAR.removeWatch('${s.code}')">삭제</button>`
+        : `<button class="btn-mini" onclick="RADAR.addWatch('${s.code}')">+ 관심추가</button>`;
+
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div class="stock-title">
+              <span class="stock-name">${s.name}</span>
+              <span class="stock-code mono">${s.code}</span>
+              <div class="badges">${dualBadge}${candleBadge}</div>
+            </div>
+            <div class="price-col">
+              <div class="price mono ${chgCls}">${fmtNum(s.price)}원</div>
+              <div class="chg mono ${chgCls}">${fmtSigned(s.change)} (${Number(s.change_pct) > 0 ? '+' : ''}${s.change_pct}%)</div>
+            </div>
+          </div>
+          <div class="flows">
+            <div class="flow-item">
+              <div class="flow-label">외국인</div>
+              <div class="flow-val mono ${clsSign(s.foreign)}">${fmtSigned(s.foreign)}주</div>
+            </div>
+            <div class="flow-item">
+              <div class="flow-label">기관</div>
+              <div class="flow-val mono ${clsSign(s.organ)}">${fmtSigned(s.organ)}주</div>
+            </div>
+            <div class="flow-item">
+              <div class="flow-label">시가 대비</div>
+              <div class="flow-val mono ${openCls}">${openPctTxt}%</div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-mini" onclick="RADAR.goSim('${s.code}')">백테스트</button>
+            ${delBtn}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  let watchStocks = [];
+  function renderWatch() {
+    watchStocks = rowsForCodes(getSavedCodes());
+    renderCards(watchStocks, document.getElementById('watchGrid'), true);
+    updateSimSelect();
+  }
+
+  function updateSimSelect() {
+    const sel = document.getElementById('simCode');
+    const prev = sel.value;
+    const map = new Map();
+    order.forEach(c => { const s = ALL[c]; if (s) map.set(c, s.name); });
+    sel.innerHTML = Array.from(map.entries())
+      .map(([c, n]) => `<option value="${c}">${n} (${c})</option>`).join('');
+    if (prev && map.has(prev)) sel.value = prev;
+  }
+
+  function renderRadar() {
+    let list = radarStocks.slice();
+    if (radarFilter === 'dual_dip') list = list.filter(s => s.dual && s.candle === '음봉');
+    else if (radarFilter === 'dual') list = list.filter(s => s.dual);
+    else if (radarFilter === 'foreign') list = list.filter(s => s.foreign > 0).sort((a, b) => b.foreign - a.foreign);
+    else if (radarFilter === 'organ') list = list.filter(s => s.organ > 0).sort((a, b) => b.organ - a.organ);
+    renderCards(list, document.getElementById('radarGrid'), false);
+  }
+
+  /* ---------- 종목 검색 (정적 유니버스 안에서) ---------- */
+  function doSearch() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const box = document.getElementById('searchResults');
+    if (!q) { box.innerHTML = ''; return; }
+    const hits = UNIVERSE.filter(it =>
+      String(it.name).toLowerCase().includes(q) || String(it.code).includes(q)
+    ).slice(0, 10);
+    if (!hits.length) {
+      box.innerHTML = '<span style="font-size:12px;color:var(--muted)">이 목록(25종목)에 없는 종목입니다.</span>';
+      return;
+    }
+    box.innerHTML = hits.map(it =>
+      `<button class="search-chip" onclick="RADAR.addWatch('${it.code}')">+ ${it.name} (${it.code})</button>`
+    ).join('');
+  }
+
+  /* ---------- 백테스트 (app.py 와 동일 로직, 브라우저 계산) ---------- */
+  function candlesFor(code, days) {
+    const raw = HISTORY[code] || [];
+    return raw.map(r => ({
+      date: r.d, open: r.o, high: r.h, low: r.l, close: r.c,
+      foreign: r.f || 0, organ: r.g || 0,
+    })).slice(-days);
+  }
+
+  function backtest(code, rule, tp, sl, maxHold, days) {
+    let candles = candlesFor(code, days);
+    if (!candles.length) return null;
+
+    const trades = [];
+    let i = 0;
+    while (i < candles.length - 1) {
+      const bar = candles[i];
+      const isDual = bar.foreign > 0 && bar.organ > 0;
+      const isDip = bar.close < bar.open;
+      let matched = false;
+      if (rule === 'dual_dip') matched = isDual && isDip;
+      else if (rule === 'dual_all') matched = isDual;
+      else if (rule === 'dip_only') matched = bar.open > 0 && ((bar.close - bar.open) / bar.open * 100) <= -1.0;
+
+      if (!matched || bar.close <= 0) { i += 1; continue; }
+
+      const entryPrice = bar.close;
+      let exitPrice = candles[candles.length - 1].close;
+      let exitDate = candles[candles.length - 1].date;
+      let exitReason = '기간종료';
+      let exitIdx = candles.length - 1;
+
+      for (let j = i + 1; j < Math.min(i + 1 + maxHold, candles.length); j++) {
+        const nxt = candles[j];
+        const lowRet = (nxt.low - entryPrice) / entryPrice * 100;
+        const highRet = (nxt.high - entryPrice) / entryPrice * 100;
+        if (lowRet <= sl) {
+          exitPrice = Math.round(entryPrice * (1 + sl / 100));
+          exitDate = nxt.date; exitReason = '손절'; exitIdx = j; break;
+        }
+        if (highRet >= tp) {
+          exitPrice = Math.round(entryPrice * (1 + tp / 100));
+          exitDate = nxt.date; exitReason = '익절'; exitIdx = j; break;
+        }
+        if (j === Math.min(i + maxHold, candles.length - 1)) {
+          exitPrice = nxt.close; exitDate = nxt.date;
+          exitReason = maxHold + '일청산'; exitIdx = j;
+        }
+      }
+
+      trades.push({
+        entry_date: bar.date,
+        entry_price: entryPrice,
+        exit_date: exitDate,
+        exit_price: exitPrice,
+        return_pct: Math.round((exitPrice - entryPrice) / entryPrice * 10000) / 100,
+        reason: exitReason,
+      });
+      i = exitIdx + 1;
+    }
+
+    const wins = trades.filter(t => t.return_pct > 0).length;
+    let totalRet = 1;
+    trades.forEach(t => { totalRet *= (1 + t.return_pct / 100); });
+    const cumPct = Math.round((totalRet - 1) * 10000) / 100;
+    const winRate = trades.length ? Math.round(wins / trades.length * 1000) / 10 : 0;
+    const avgPct = trades.length
+      ? Math.round(trades.reduce((a, t) => a + t.return_pct, 0) / trades.length * 100) / 100
+      : 0;
+
+    return {
+      ok: true, code, days: candles.length, trades,
+      summary: { count: trades.length, wins, win_rate: winRate, cum_pct: cumPct, avg_pct: avgPct },
+    };
+  }
+
+  function runSim() {
+    const code = document.getElementById('simCode').value || '005930';
+    const rule = document.getElementById('simRule').value;
+    const tp = parseFloat(document.getElementById('simTp').value) || 5;
+    let sl = parseFloat(document.getElementById('simSl').value);
+    if (isNaN(sl)) sl = -3;
+    let hold = parseInt(document.getElementById('simHold').value, 10) || 5;
+    hold = Math.min(Math.max(hold, 1), 15);
+    let days = parseInt(document.getElementById('simDays').value, 10) || 40;
+    days = Math.min(Math.max(days, 10), 60);
+
+    const out = document.getElementById('simOutput');
+    let d;
+    try {
+      d = backtest(code, rule, tp, sl, hold, days);
+    } catch (e) {
+      out.innerHTML = '<div class="empty">백테스트 중 오류가 발생했습니다.</div>';
+      return;
+    }
+    if (!d) {
+      out.innerHTML = '<div class="empty">이 종목의 과거 일봉·수급 데이터가 없습니다.</div>';
+      return;
+    }
+
+    const s = d.summary;
+    const cumCls = clsSign(s.cum_pct);
+    const avgCls = clsSign(s.avg_pct);
+    const trades = d.trades || [];
+
+    let chartSvg = '';
+    if (trades.length) {
+      const w = 320, h = 90, pad = 16;
+      let eq = 100;
+      const pts = [eq];
+      trades.forEach(t => { eq = eq * (1 + t.return_pct / 100); pts.push(eq); });
+      const minV = Math.min.apply(null, pts.concat([98]));
+      const maxV = Math.max.apply(null, pts.concat([102]));
+      const span = (maxV - minV) || 1;
+      const coords = pts.map((v, idx) => {
+        const x = pad + (idx / Math.max(pts.length - 1, 1)) * (w - pad * 2);
+        const y = h - pad - ((v - minV) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const baseY = h - pad - ((100 - minV) / span) * (h - pad * 2);
+      const stroke = s.cum_pct >= 0 ? 'var(--up)' : 'var(--down)';
+      chartSvg = `
+        <div class="chart-box">
+          <div class="chart-title">누적 수익 곡선 (원금 100 기준)</div>
+          <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:96px;display:block">
+            <line x1="${pad}" y1="${baseY.toFixed(1)}" x2="${w - pad}" y2="${baseY.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3,3"/>
+            <polyline fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${coords}"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    const tradeHtml = trades.length
+      ? `<div class="trade-list">${trades.slice().reverse().map(t => `
+          <div class="trade-row">
+            <div>
+              <div style="font-weight:700">${t.entry_date} → ${t.exit_date}</div>
+              <div class="mono" style="font-size:11px;color:var(--muted)">${fmtNum(t.entry_price)}원 → ${fmtNum(t.exit_price)}원 · ${t.reason}</div>
+            </div>
+            <div class="mono ${clsSign(t.return_pct)}" style="font-weight:800">${t.return_pct > 0 ? '+' : ''}${t.return_pct}%</div>
+          </div>
+        `).join('')}</div>`
+      : '<div class="empty">해당 기간에 조건을 만족한 매수 신호가 없었습니다.</div>';
+
+    out.innerHTML = `
+      <div class="summary-grid">
+        <div class="stat"><div class="stat-k">신호 횟수</div><div class="stat-v mono">${s.count}회</div></div>
+        <div class="stat"><div class="stat-k">승률</div><div class="stat-v mono">${s.win_rate}%</div></div>
+        <div class="stat"><div class="stat-k">평균 수익</div><div class="stat-v mono ${avgCls}">${s.avg_pct > 0 ? '+' : ''}${s.avg_pct}%</div></div>
+        <div class="stat"><div class="stat-k">누적 수익</div><div class="stat-v mono ${cumCls}">${s.cum_pct > 0 ? '+' : ''}${s.cum_pct}%</div></div>
+      </div>
+      ${chartSvg}
+      ${tradeHtml}
+    `;
+  }
+
+  /* ---------- 탭 / 이벤트 ---------- */
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  }
+
+  window.RADAR = {
+    addWatch: function (code) {
+      const codes = getSavedCodes();
+      if (!codes.includes(code)) {
+        codes.unshift(code);
+        saveCodes(codes);
+      }
+      document.getElementById('searchResults').innerHTML = '';
+      document.getElementById('searchInput').value = '';
+      renderWatch();
+    },
+    removeWatch: function (code) {
+      saveCodes(getSavedCodes().filter(c => c !== code));
+      renderWatch();
+    },
+    goSim: function (code) {
+      const sel = document.getElementById('simCode');
+      if (!Array.from(sel.options).some(o => o.value === code)) {
+        const s = ALL[code];
+        const opt = document.createElement('option');
+        opt.value = code;
+        opt.textContent = `${s ? s.name : code} (${code})`;
+        sel.appendChild(opt);
+      }
+      sel.value = code;
+      switchTab('sim');
+      runSim();
+    },
+    runSim: runSim,
+  };
+
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+  document.querySelectorAll('#radarChips .chip').forEach(c => c.addEventListener('click', () => {
+    document.querySelectorAll('#radarChips .chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    radarFilter = c.dataset.filter;
+    renderRadar();
+  }));
+  document.getElementById('btnSearch').addEventListener('click', doSearch);
+  document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+  document.getElementById('btnRunSim').addEventListener('click', runSim);
+
+  document.getElementById('searchHint').textContent =
+    `쌍끌이 25종목 목록 안에서 검색됩니다 (총 ${UNIVERSE.length}종목).`;
+
+  renderMarket();
+  renderWatch();
+  renderRadar();
+})();
+</script>
+</body>
+</html>

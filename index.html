@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>국민컴퓨터학원 - 대전 동구 가양동 국비지원·자격증 전문</title>
+
+    <!-- 검색엔진 최적화 (SEO) 기본 메타 태그 -->
+    <meta name="description" content="대전 동구 가양동 위치 국민컴퓨터학원(대전국비 국민컴퓨터학원). AI 프롬프트 자격증, 컴퓨터활용능력 1·2급, ITQ, 국민내일배움카드 국비지원 및 실무 컴퓨터 1:1 맞춤 교육. 상담문의 010-3232-6898">
+    <meta name="keywords" content="국민컴퓨터학원, 대전국민컴퓨터학원, 가양동컴퓨터학원, 대전동구컴퓨터학원, 대전국비컴퓨터학원, 컴퓨터활용능력, ITQ, AI프롬프트, 국민내일배움카드">
+    <meta name="author" content="국민컴퓨터학원">
+    <meta name="robots" content="index, follow">
+
+    <!-- 네이버 서치어드바이저 & 구글 서치 콘솔 소유확인용 (발급받은 코드를 content 안에 붙여넣으세요) -->
+    <meta name="naver-site-verification" content="네이버_소유확인_코드_입력" />
+    <meta name="google-site-verification" content="구글_소유확인_코드_입력" />
+
+    <!-- 카카오톡 / SNS 공유 미리보기 (오픈그래프 Open Graph) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="국민컴퓨터학원">
+    <meta property="og:title" content="국민컴퓨터학원 - 대전 동구 가양동 국비지원·자격증 전문">
+    <meta property="og:description" content="AI 프롬프트 자격증, 컴퓨터활용능력, ITQ, 국비지원 내일배움카드 전문! 초보자도 1:1 맞춤 지도 · 전화/문자 상담 010-3232-6898">
+    <meta property="og:image" content="https://placehold.co/1200x630/0f172a/38bdf8?text=국민컴퓨터학원+%7C+010-3232-6898">
+    <meta property="og:locale" content="ko_KR">
+
+    <!-- 네이버·구글 검색엔진용 지역 학원 구조화 데이터 (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "EducationalOrganization",
+      "name": "국민컴퓨터학원",
+      "alternateName": "대전국비 국민컴퓨터학원",
+      "description": "대전 동구 가양동 컴퓨터자격증 및 국민내일배움카드 국비지원 전문 교육기관",
+      "telephone": "+82-10-3232-6898",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "대성2길 21 (가양동 579-11)",
+        "addressLocality": "동구",
+        "addressRegion": "대전광역시",
+        "addressCountry": "KR"
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday"],
+          "opens": "09:00",
+          "closes": "21:30"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": "Saturday",
+          "opens": "09:00",
+          "closes": "11:30"
+        }
+      ]
+    }
+    </script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pretendard / Noto Sans KR & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        accent: {
+                            pink: '#ec4899',
+                            gold: '#f59e0b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 커스텀 스크롤바 및 기본 설정 */
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        /* 인터랙티브 이펙트 캔버스: 화면 전체에 고정되며 클릭을 방해하지 않음 */
+        #effectCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        /* 은은한 네온 글로우 효과 */
+        .glow-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .glow-card:hover {
+            border-color: rgba(59, 130, 246, 0.5);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px -10px rgba(59, 130, 246, 0.3);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white pb-24 md:pb-0">
+
+    <!-- 마우스 & 터치 빛줄기 + 하트 파티클 캔버스 -->
+    <canvas id="effectCanvas"></canvas>
+
+    <!-- 상단 네비게이션 바 -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- 로고 -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-blue-500/30 group-hover:scale-105 transition">
+                    국
+                </div>
+                <div>
+                    <span class="font-extrabold text-lg sm:text-xl tracking-tight text-white block leading-none">국민컴퓨터학원</span>
+                    <span class="text-[11px] text-cyan-400 font-medium tracking-wider">대전 동구 가양동 · 국비지원/자격증</span>
+                </div>
+            </a>
+
+            <!-- 데스크탑 메뉴 -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                <a href="#courses" class="hover:text-white transition">교육과정 안내</a>
+                <a href="#gov-support" class="hover:text-white transition">국비지원 혜택</a>
+                <a href="#info" class="hover:text-white transition">운영시간·오시는길</a>
+                <button onclick="toggleEffectMode()" id="effectToggleBtn" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-pink-400 flex items-center gap-1.5 transition" title="터치/마우스 효과 전환">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span id="effectModeText">빛줄기 + 하트 ON</span>
+                </button>
+            </nav>
+
+            <!-- 상단 빠른 상담 버튼 -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleEffectMode()" class="md:hidden p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-pink-400 text-xs" aria-label="효과 변경">
+                    <i class="fa-solid fa-heart"></i>
+                </button>
+                <a href="tel:01032326898" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-lg shadow-blue-600/30 transition">
+                    <i class="fa-solid fa-phone-volume animate-pulse"></i>
+                    <span>010-3232-6898</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 히어로 섹션 -->
+    <section class="relative pt-28 pb-16 sm:pt-36 sm:pb-24 px-4 sm:px-6 overflow-hidden">
+        <!-- 배경 장식 그라데이션 -->
+        <div class="absolute top-20 left-1/2 -translate-x-1/2 w-[90vw] max-w-4xl h-80 bg-gradient-to-r from-blue-600/20 via-cyan-500/20 to-pink-500/20 blur-3xl rounded-full -z-10"></div>
+
+        <div class="max-w-5xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-950/80 border border-blue-500/30 text-cyan-300 text-xs sm:text-sm font-semibold mb-6">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                국민내일배움카드 국비지원 교육기관 · 대전 동구 가양동
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black text-white leading-tight tracking-tight mb-6">
+                실무 자격증부터 취업까지,<br class="hidden sm:block" />
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-pink-400">
+                    국민컴퓨터학원
+                </span>이 함께합니다
+            </h1>
+
+            <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mb-8">
+                AI 프롬프트, 컴퓨터활용능력, ITQ(한글·엑셀·파워포인트), 정보처리 및 실무 사무자동화까지!
+                초보자도 1:1 눈높이 맞춤 지도로 단기간 합격의 기쁨을 누리세요.
+            </p>
+
+            <!-- 메인 CTA 버튼 (전화 & 문자 상담) -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 max-w-lg mx-auto">
+                <a href="tel:01032326898" class="w-full sm:w-auto flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold text-base sm:text-lg shadow-xl shadow-blue-600/30 flex items-center justify-center gap-2.5 transition transform active:scale-95">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>전화 상담 연결</span>
+                </a>
+                <a href="sms:01032326898?body=%5B국민컴퓨터학원%20상담문의%5D%20희망과정%20및%20수강시간%20상담%20부탁드립니다." class="w-full sm:w-auto flex-1 py-4 px-6 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-base sm:text-lg shadow-xl flex items-center justify-center gap-2.5 transition transform active:scale-95">
+                    <i class="fa-solid fa-comment-sms text-pink-400"></i>
+                    <span>문자 상담 보내기</span>
+                </a>
+            </div>
+
+            <p class="mt-4 text-xs text-slate-400">
+                <i class="fa-solid fa-sparkles text-amber-400 mr-1"></i>
+                화면 위에서 마우스나 손가락을 움직여 보세요! 빛줄기와 하트가 따라다닙니다.
+            </p>
+        </div>
+    </section>
+
+    <!-- 핵심 강점 요약 배너 -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 mb-20">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            <div class="glow-card rounded-2xl p-5 text-center">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-id-card"></i>
+                </div>
+                <h3 class="font-bold text-white text-sm sm:text-base mb-1">국민내일배움카드</h3>
+                <p class="text-xs text-slate-400">국비지원 수강료 혜택 안내</p>
+            </div>
+            <div class="glow-card rounded-2xl p-5 text-center">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <h3 class="font-bold text-white text-sm sm:text-base mb-1">1:1 개별 맞춤 지도</h3>
+                <p class="text-xs text-slate-400">컴맹부터 자격증 취득까지 책임교육</p>
+            </div>
+            <div class="glow-card rounded-2xl p-5 text-center">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-pink-500/20 text-pink-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <h3 class="font-bold text-white text-sm sm:text-base mb-1">높은 자격증 합격률</h3>
+                <p class="text-xs text-slate-400">기출문제 집중 분석 및 실전 모의고사</p>
+            </div>
+            <div class="glow-card rounded-2xl p-5 text-center">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <h3 class="font-bold text-white text-sm sm:text-base mb-1">탄력적 시간표 운영</h3>
+                <p class="text-xs text-slate-400">평일 오전·오후·야간 및 토요반</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 주요 교육과정 안내 섹션 -->
+    <section id="courses" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div class="text-center mb-12">
+            <span class="text-cyan-400 font-bold text-xs sm:text-sm uppercase tracking-widest">CURRICULUM</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-white mt-2">주요 개설 교육과정</h2>
+            <p class="text-slate-400 text-sm sm:text-base mt-2">취업, 승진, 진학에 꼭 필요한 핵심 컴퓨터 과정을 체계적으로 교육합니다.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- 과정 1 -->
+            <div class="glow-card rounded-3xl p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">AI · 사무행정</span>
+                        <i class="fa-solid fa-robot text-2xl text-emerald-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">사무행정 · AI 프롬프트 자격증</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                        사무행정 OA 실무와 함께, 생성형 AI를 실무에 바로 쓰는 AI 프롬프트 자격증 취득까지 한 과정에서 준비합니다. 취업과 승진에 필요한 문서·데이터 실무 역량을 함께 키웁니다.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-700/70 flex items-center justify-between text-xs text-slate-400">
+                    <span>직장인·구직자 국비문의 환영</span>
+                    <button onclick="openQuickConsult('사무행정·AI 프롬프트')" class="text-cyan-400 hover:text-cyan-300 font-bold flex items-center gap-1">
+                        상담신청 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 과정 2 -->
+            <div class="glow-card rounded-3xl p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold">국가기술자격</span>
+                        <i class="fa-solid fa-file-excel text-2xl text-emerald-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">컴퓨터활용능력 1급 · 2급</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                        공기업·대기업 취업 필수 스펙! 스프레드시트(엑셀) 함수, 데이터 분석, 매크로 및 데이터베이스(액세스) 실기를 완벽 대비합니다.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-700/70 flex items-center justify-between text-xs text-slate-400">
+                    <span>필기 + 실기 단기완성</span>
+                    <button onclick="openQuickConsult('컴퓨터활용능력 1·2급')" class="text-cyan-400 hover:text-cyan-300 font-bold flex items-center gap-1">
+                        상담신청 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 과정 3 -->
+            <div class="glow-card rounded-3xl p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold">OA 실무마스터</span>
+                        <i class="fa-solid fa-file-word text-2xl text-blue-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">ITQ 한글 · 엑셀 · 파워포인트</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                        실무 문서 작성 능력을 인증받는 국가공인 자격증! 한글(아래한글), 엑셀, 파워포인트, 액세스 A등급 취득을 목표로 합니다.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-700/70 flex items-center justify-between text-xs text-slate-400">
+                    <span>초보자 추천 · 100% 실기시험</span>
+                    <button onclick="openQuickConsult('ITQ 한글·엑셀·파워포인트')" class="text-cyan-400 hover:text-cyan-300 font-bold flex items-center gap-1">
+                        상담신청 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 과정 4 -->
+            <div class="glow-card rounded-3xl p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">컴퓨터 기초·실무</span>
+                        <i class="fa-solid fa-laptop-code text-2xl text-amber-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">컴퓨터 기초 & 인터넷·문서실무</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                        윈도우 기초 활용, 타자 연습, 인터넷 검색, 이메일, 관공서 서류 작성 및 스마트폰 연계 활용까지 어르신과 입문자도 쉽게 배웁니다.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-700/70 flex items-center justify-between text-xs text-slate-400">
+                    <span>기초부터 차근차근 개별진도</span>
+                    <button onclick="openQuickConsult('컴퓨터 기초 및 문서실무')" class="text-cyan-400 hover:text-cyan-300 font-bold flex items-center gap-1">
+                        상담신청 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 과정 5 -->
+            <div class="glow-card rounded-3xl p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold">IT · 소프트웨어</span>
+                        <i class="fa-solid fa-code text-2xl text-purple-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">정보처리 · 소프트웨어 기초</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                        정보처리기능사·산업기사 기초 이론부터 파이썬, 웹 코딩(HTML/CSS) 등 IT 분야 진출을 위한 탄탄한 기본기를 다집니다.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-700/70 flex items-center justify-between text-xs text-slate-400">
+                    <span>학생·취업준비생 맞춤 과정</span>
+                    <button onclick="openQuickConsult('정보처리·소프트웨어 기초')" class="text-cyan-400 hover:text-cyan-300 font-bold flex items-center gap-1">
+                        상담신청 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 국비지원 안내 섹션 -->
+    <section id="gov-support" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div class="rounded-3xl bg-gradient-to-br from-blue-900/60 via-slate-800/90 to-slate-900 border border-blue-500/30 p-6 sm:p-10 shadow-2xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7">
+                    <span class="inline-block px-3 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold mb-3">
+                        국민내일배움카드 국비지원 안내
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mb-4">
+                        수강료 부담을 줄이는<br class="sm:hidden" /> 국비지원 교육 혜택!
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                        구직자, 재직자, 자영업자 등 국민내일배움카드 발급 대상자라면 정부 지원을 통해 합리적인 비용으로 컴퓨터 자격증 및 실무 과정을 수강하실 수 있습니다. 카드 발급 절차부터 과정 선택까지 친절히 안내해 드립니다.
+                    </p>
+                    <ul class="space-y-2.5 text-sm text-slate-200">
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-circle-check text-cyan-400"></i>
+                            <span>고용24(HRD-Net) 국민내일배움카드 발급 및 등록 방법 1:1 안내</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-circle-check text-cyan-400"></i>
+                            <span>유형별 자비부담금 및 훈련장려금 지급 요건 상세 상담</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-circle-check text-cyan-400"></i>
+                            <span>일반 수강생(학생·주부·단기 특강)을 위한 별도 할인 혜택 운영</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 빠른 문자/전화 상담 폼 카드 -->
+                <div class="lg:col-span-5 bg-slate-900/90 rounded-2xl p-6 border border-slate-700">
+                    <h3 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane text-pink-400"></i>
+                        간편 문자 상담 예약
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-4">원하시는 과정을 선택하시면 <strong class="text-white">010-3232-6898</strong>로 바로 문자를 보낼 수 있습니다.</p>
+
+                    <form id="smsForm" onsubmit="sendCustomSms(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">성함</label>
+                            <input type="text" id="userName" placeholder="예: 홍길동" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">희망 교육과정</label>
+                            <select id="courseSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
+                                <option value="사무행정·AI 프롬프트">사무행정 · AI 프롬프트 자격증</option>
+                                <option value="컴퓨터활용능력 1·2급">컴퓨터활용능력 1·2급</option>
+                                <option value="ITQ(한글/엑셀/파워포인트)">ITQ (한글/엑셀/파워포인트)</option>
+                                <option value="컴퓨터 기초 및 문서실무">컴퓨터 기초 및 문서실무</option>
+                                <option value="정보처리·소프트웨어 기초">정보처리 · 소프트웨어 기초</option>
+                                <option value="국비지원(국민내일배움카드) 문의">국비지원(국민내일배움카드) 문의</option>
+                                <option value="기타 과정 문의">기타 과정 문의</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">문의 내용 (선택)</label>
+                            <input type="text" id="userMemo" placeholder="예: 오후 시간대 수강 가능할까요?" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div class="pt-2 grid grid-cols-2 gap-2.5">
+                            <button type="submit" class="py-3 px-4 rounded-xl bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-500 hover:to-rose-400 text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-lg transition">
+                                <i class="fa-solid fa-comment-sms"></i> 문자 보내기
+                            </button>
+                            <a href="tel:01032326898" class="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-lg transition">
+                                <i class="fa-solid fa-phone"></i> 바로 전화
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 학원 정보 및 오시는 길 섹션 -->
+    <section id="info" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div class="text-center mb-10">
+            <span class="text-cyan-400 font-bold text-xs sm:text-sm uppercase tracking-widest">LOCATION & HOURS</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-white mt-2">학원 안내 및 오시는 길</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- 상세 연락처 및 시간 정보 -->
+            <div class="glow-card rounded-3xl p-6 sm:p-8 space-y-5">
+                <div class="flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 text-lg">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-white text-base">학원 위치</h4>
+                        <p class="text-slate-300 text-sm mt-1">대전광역시 동구 대성2길 21 (가양동 579-11)</p>
+                        <p class="text-xs text-slate-400 mt-0.5">대전 동구 가양1동 인근 · 대전국비 국민컴퓨터학원</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-2xl bg-pink-500/20 text-pink-400 flex items-center justify-center shrink-0 text-lg">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-white text-base">상담 직통 전화 · 문자</h4>
+                        <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                            <a href="tel:01032326898" class="text-lg font-black text-cyan-400 hover:underline">010-3232-6898</a>
+                            <button onclick="copyPhoneNumber('010-3232-6898')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-600 transition">
+                                <i class="fa-regular fa-copy mr-1"></i>번호복사
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">학원 대표전화: <a href="tel:0426735666" class="hover:text-slate-200">042-673-5666</a></p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 text-lg">
+                        <i class="fa-regular fa-clock"></i>
+                    </div>
+                    <div class="w-full">
+                        <h4 class="font-bold text-white text-base">운영 및 강의 시간 안내</h4>
+                        <div class="mt-2 space-y-1.5 text-sm text-slate-300 bg-slate-900/60 p-3.5 rounded-2xl border border-slate-800">
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">월요일 ~ 목요일</span>
+                                <span class="font-semibold text-white">09:00 ~ 21:30</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">토요일</span>
+                                <span class="font-semibold text-white">09:00 ~ 11:30</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">금요일 · 일요일</span>
+                                <span class="text-rose-400 font-medium">휴무 (전화·문자 상담 가능)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 지도 및 길찾기 카드 -->
+            <div class="glow-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                    <h4 class="font-bold text-white text-lg mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-cyan-400"></i>
+                        찾아오시는 길 안내
+                    </h4>
+                    <p class="text-sm text-slate-300 mb-4">
+                        가양네거리 및 동구 가양동 생활권에서 접근이 편리합니다. 방문 전 전화나 문자로 상담 예약을 주시면 대기 없이 바로 상담받으실 수 있습니다.
+                    </p>
+                    <!-- 지도 미리보기 카드 -->
+                    <div class="relative rounded-2xl overflow-hidden border border-slate-700 bg-slate-900 h-52 flex flex-col items-center justify-center p-4 text-center">
+                        <div class="w-14 h-14 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 text-2xl mb-3 animate-bounce">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <p class="font-bold text-white text-base">대전국비 국민컴퓨터학원</p>
+                        <p class="text-xs text-slate-400 mt-1">대전광역시 동구 대성2길 21 (가양동)</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query=대전광역시+동구+대성2길+21+국민컴퓨터학원" target="_blank" rel="noopener noreferrer" class="mt-4 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-diamond-turn-right"></i> 구글 지도로 위치 크게 보기
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-slate-700/70 flex flex-wrap gap-2">
+                    <a href="tel:01032326898" class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-center text-sm font-bold text-white border border-slate-600 transition">
+                        <i class="fa-solid fa-phone text-cyan-400 mr-1.5"></i>전화 문의
+                    </a>
+                    <a href="sms:01032326898?body=%5B국민컴퓨터학원%5D%20방문%20상담%20예약하고%20싶습니다." class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-center text-sm font-bold text-white border border-slate-600 transition">
+                        <i class="fa-solid fa-comment-dots text-pink-400 mr-1.5"></i>방문예약 문자
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 푸터 -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-10 px-4 sm:px-6 text-slate-400 text-xs sm:text-sm">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-center md:text-left">
+                <p class="font-bold text-white text-base mb-1">국민컴퓨터학원 (대전국비 국민컴퓨터학원)</p>
+                <p>주소: 대전광역시 동구 대성2길 21 (가양동 579-11)</p>
+                <p class="mt-0.5">상담직통: 010-3232-6898 | 대표전화: 042-673-5666</p>
+            </div>
+            <div class="text-center md:text-right text-xs text-slate-500">
+                <p>© 2026 국민컴퓨터학원. All rights reserved.</p>
+                <p class="mt-1">화면 터치 및 마우스 이동 시 빛줄기·하트 인터랙티브 효과 적용</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 모바일 하단 고정 플로팅 상담 바 (스마트폰 최적화) -->
+    <div class="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-slate-900/95 backdrop-blur-lg border-t border-slate-700 px-3 py-2.5 shadow-2xl">
+        <div class="grid grid-cols-2 gap-2.5 max-w-md mx-auto">
+            <a href="tel:01032326898" class="py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg active:scale-95 transition">
+                <i class="fa-solid fa-phone-volume"></i>
+                <span>전화상담 (6898)</span>
+            </a>
+            <a href="sms:01032326898?body=%5B국민컴퓨터학원%20상담문의%5D%20교육과정%20및%20수강료%20문의드립니다." class="py-3 px-4 rounded-xl bg-gradient-to-r from-pink-600 to-rose-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg active:scale-95 transition">
+                <i class="fa-solid fa-comment-sms"></i>
+                <span>문자상담 보내기</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 메시지 박스 (alert 대체) -->
+    <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div class="px-5 py-3 rounded-2xl bg-slate-800/95 border border-cyan-400/50 text-white text-sm font-medium shadow-2xl flex items-center gap-2.5 backdrop-blur-md">
+            <i class="fa-solid fa-circle-check text-cyan-400"></i>
+            <span id="toastMessage">알림 메시지</span>
+        </div>
+    </div>
+
+    <!-- JavaScript: 상담 기능 및 마우스/터치 빛줄기 + 하트 파티클 애니메이션 -->
+    <script>
+        // ==========================================
+        // 1. 알림 토스트 & 상담 유틸리티 함수
+        // ==========================================
+        function showToast(msg) {
+            const toast = document.getElementById('toastBox');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 3000);
+        }
+
+        // 전화번호 클립보드 복사 (document.execCommand 사용)
+        function copyPhoneNumber(number) {
+            const tempInput = document.createElement('input');
+            tempInput.value = number;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`상담번호(${number})가 복사되었습니다!`);
+            } catch (err) {
+                showToast('번호 복사에 실패했습니다. 직접 눌러 연결해 주세요.');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // 과정 카드에서 상담 신청 클릭 시 폼으로 이동 및 과정 자동 선택
+        function openQuickConsult(courseName) {
+            const selectEl = document.getElementById('courseSelect');
+            const norm = (s) => (s || '').replace(/[^\p{L}\p{N}]/gu, '');
+            const key = norm(courseName);
+            let idx = -1;
+            // 과정명과 정확히 같은 항목을 먼저 찾고, 없으면 앞 4글자로 느슥하게 맞춥니다.
+            for (let i = 0; i < selectEl.options.length; i++) {
+                const opt = selectEl.options[i];
+                if (norm(opt.value) === key || norm(opt.textContent) === key) {
+                    idx = i;
+                    break;
+                }
+            }
+            if (idx < 0) {
+                for (let i = 0; i < selectEl.options.length; i++) {
+                    const opt = selectEl.options[i];
+                    if (norm(opt.value).includes(key.slice(0, 4)) || norm(opt.textContent).includes(key.slice(0, 4))) {
+                        idx = i;
+                        break;
+                    }
+                }
+            }
+            if (idx >= 0) selectEl.selectedIndex = idx;
+            document.getElementById('gov-support').scrollIntoView({ behavior: 'smooth' });
+            showToast(`'${courseName}' 상담 양식이 선택되었습니다.`);
+        }
+
+        // 맞춤형 문자(SMS) 앱 실행
+        function sendCustomSms(e) {
+            e.preventDefault();
+            const name = document.getElementById('userName').value.trim();
+            const course = document.getElementById('courseSelect').value;
+            const memo = document.getElementById('userMemo').value.trim();
+
+            let message = `[국민컴퓨터학원 상담문의]\n`;
+            if (name) message += `- 성함: ${name}\n`;
+            message += `- 희망과정: ${course}\n`;
+            if (memo) message += `- 문의내용: ${memo}`;
+
+            const encodedBody = encodeURIComponent(message);
+            showToast('문자 메시지 앱으로 연결합니다...');
+            window.location.href = `sms:01032326898?body=${encodedBody}`;
+        }
+
+        // ==========================================
+        // 2. 마우스 & 스마트폰 터치 빛줄기 + 하트 파티클 엔진
+        // ==========================================
+        const canvas = document.getElementById('effectCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        // 효과 모드: 'both' (빛줄기+하트), 'heart' (하트만), 'beam' (빛줄기만), 'off' (끄기)
+        let effectMode = 'both';
+        const modeLabels = {
+            'both': '빛줄기 + 하트 ON',
+            'heart': '하트 효과 ON',
+            'beam': '빛줄기 효과 ON',
+            'off': '효과 OFF'
+        };
+        const modeOrder = ['both', 'heart', 'beam', 'off'];
+
+        function toggleEffectMode() {
+            const nextIdx = (modeOrder.indexOf(effectMode) + 1) % modeOrder.length;
+            effectMode = modeOrder[nextIdx];
+            const btnText = document.getElementById('effectModeText');
+            if (btnText) btnText.textContent = modeLabels[effectMode];
+            showToast(`화면 터치 효과: ${modeLabels[effectMode]}`);
+        }
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        // 빛줄기 궤적 포인트 배열
+        const trailPoints = [];
+        const MAX_TRAIL = 28;
+
+        // 하트 & 반짝이 파티클 배열
+        const particles = [];
+
+        // 하트 그리기 헬퍼 함수
+        function drawHeart(ctx, x, y, size, color, alpha, rotation) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            ctx.scale(size / 20, size / 20);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 12;
+
+            ctx.beginPath();
+            ctx.moveTo(0, 6);
+            ctx.bezierCurveTo(0, 3, -10, -5, -10, -11);
+            ctx.bezierCurveTo(-10, -17, -2, -17, 0, -11);
+            ctx.bezierCurveTo(2, -17, 10, -17, 10, -11);
+            ctx.bezierCurveTo(10, -5, 0, 3, 0, 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        class HeartParticle {
+            constructor(x, y) {
+                this.x = x + (Math.random() - 0.5) * 16;
+                this.y = y + (Math.random() - 0.5) * 16;
+                this.vx = (Math.random() - 0.5) * 2.2;
+                this.vy = -Math.random() * 2.5 - 0.8; // 위로 부드럽게 떠오름
+                this.size = Math.random() * 12 + 10;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.018 + 0.014;
+                this.rotation = (Math.random() - 0.5) * 0.6;
+                this.rotSpeed = (Math.random() - 0.5) * 0.04;
+                const colors = ['#ff4d94', '#ff758f', '#f472b6', '#38bdf8', '#fbbf24', '#c084fc'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.rotation += this.rotSpeed;
+                this.alpha -= this.decay;
+                this.size *= 0.992;
+            }
+
+            draw(ctx) {
+                if (this.alpha <= 0) return;
+                drawHeart(ctx, this.x, this.y, this.size, this.color, this.alpha, this.rotation);
+            }
+        }
+
+        let lastSpawnTime = 0;
+
+        function handlePointerMove(x, y, isBurst = false) {
+            if (effectMode === 'off') return;
+
+            const now = performance.now();
+
+            // 빛줄기 포인트 추가
+            if (effectMode === 'both' || effectMode === 'beam') {
+                trailPoints.push({ x, y, life: 1.0 });
+                if (trailPoints.length > MAX_TRAIL) {
+                    trailPoints.shift();
+                }
+            }
+
+            // 하트 파티클 생성 (너무 과도하지 않게 간격 조절, 클릭/탭 시에는 다수 생성)
+            if (effectMode === 'both' || effectMode === 'heart') {
+                if (isBurst) {
+                    for (let i = 0; i < 8; i++) {
+                        particles.push(new HeartParticle(x, y));
+                    }
+                } else if (now - lastSpawnTime > 35) {
+                    particles.push(new HeartParticle(x, y));
+                    lastSpawnTime = now;
+                }
+            }
+        }
+
+        // PC 마우스 이벤트
+        window.addEventListener('mousemove', (e) => {
+            handlePointerMove(e.clientX, e.clientY, false);
+        });
+        window.addEventListener('mousedown', (e) => {
+            handlePointerMove(e.clientX, e.clientY, true);
+        });
+
+        // 스마트폰 / 태블릿 터치 이벤트
+        window.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                const t = e.touches[0];
+                handlePointerMove(t.clientX, t.clientY, true);
+            }
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+            for (let i = 0; i < e.touches.length; i++) {
+                const t = e.touches[i];
+                handlePointerMove(t.clientX, t.clientY, false);
+            }
+        }, { passive: true });
+
+        // 애니메이션 렌더링 루프
+        function animateEffects() {
+            ctx.clearRect(0, 0, width, height);
+
+            // 1. 빛줄기(네온 리본 트레일) 그리기
+            if ((effectMode === 'both' || effectMode === 'beam') && trailPoints.length > 1) {
+                ctx.save();
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                for (let i = 1; i < trailPoints.length; i++) {
+                    const p0 = trailPoints[i - 1];
+                    const p1 = trailPoints[i];
+                    const ratio = i / trailPoints.length;
+
+                    ctx.beginPath();
+                    ctx.moveTo(p0.x, p0.y);
+                    ctx.lineTo(p1.x, p1.y);
+
+                    // 바깥쪽 빛 번짐
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${p1.life * ratio * 0.45})`;
+                    ctx.lineWidth = ratio * 18;
+                    ctx.shadowColor = '#38bdf8';
+                    ctx.shadowBlur = 16;
+                    ctx.stroke();
+
+                    // 중심부 밝은 코어 빛줄기
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${p1.life * ratio * 0.9})`;
+                    ctx.lineWidth = ratio * 4;
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // 빛줄기 수명 감소
+            for (let i = trailPoints.length - 1; i >= 0; i--) {
+                trailPoints[i].life -= 0.045;
+                if (trailPoints[i].life <= 0) {
+                    trailPoints.splice(i, 1);
+                }
+            }
+
+            // 2. 하트 파티클 업데이트 및 그리기
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw(ctx);
+                if (particles[i].alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animateEffects);
+        }
+
+        // 페이지 로드 시 애니메이션 시작
+        window.onload = function () {
+            animateEffects();
+        };
+    </script>
+<style id="netlify-badge-pad">body{padding-bottom:84px !important;}
+  @media (max-width: 767px){
+    /* 무료 플랜 우하단 "Powered by Netlify" 배지(약 197x64px)가 모바일 하단 상담 버튼을 가리지 않도록 여백 확보 */
+    body{padding-bottom:150px !important;}
+    div.fixed.bottom-0.left-0.right-0{padding-bottom:calc(0.625rem + 58px);}
+  }</style></body>
+</html>

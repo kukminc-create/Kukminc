@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>컴퓨터활용능력 2급 자격증의 모든 것</title>
+<style>
+  :root {
+    --bg: #f4f7f4;
+    --surface: #ffffff;
+    --surface-2: #edf2ed;
+    --text: #151c17;
+    --muted: #58655c;
+    --line: #dbe3dc;
+    --accent: #107c41;
+    --accent-2: #16a34a;
+    --accent-soft: #e6f4ec;
+    --blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --pink: #e11d48;
+    --warn: #b45309;
+    --warn-soft: #fef3c7;
+    --bad: #b91c1c;
+    --bad-soft: #fee2e2;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1511;
+      --surface: #19211c;
+      --surface-2: #212b25;
+      --text: #eef3ef;
+      --muted: #98a79d;
+      --line: #2c3830;
+      --accent: #34a867;
+      --accent-2: #4ade80;
+      --accent-soft: #163323;
+      --blue: #60a5fa;
+      --blue-soft: #172554;
+      --pink: #fb7185;
+      --warn: #f59e0b;
+      --warn-soft: #33250c;
+      --bad: #f87171;
+      --bad-soft: #3b1818;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 18px 14px calc(84px + env(safe-area-inset-bottom));
+  }
+
+  /* Centered Hero Header */
+  header {
+    text-align: center;
+    padding: 14px 12px 16px;
+    margin-bottom: 14px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 100%);
+    border: 1px solid var(--line);
+    box-shadow: 0 6px 20px rgba(16, 124, 65, 0.07);
+    animation: fadeDown .45s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.28;
+  }
+  .academy-bar {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .academy-tel {
+    color: var(--text);
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 5px 11px;
+    border-radius: 999px;
+    transition: transform .12s;
+  }
+  .academy-tel:active { transform: scale(0.94); }
+  .inquiry-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    text-decoration: none;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(16, 124, 65, 0.28);
+    animation: pulseGlow 2.4s ease-in-out infinite;
+    transition: transform .12s;
+  }
+  .inquiry-pill:active { transform: scale(0.92); }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 4px 12px rgba(16, 124, 65, 0.25); }
+    50% { box-shadow: 0 6px 18px rgba(16, 124, 65, 0.45); }
+  }
+  .sub {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Quick External Links */
+  .quick-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 580px) {
+    .quick-links { grid-template-columns: 1fr; }
+  }
+  .qlink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 13px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: transform .15s cubic-bezier(.34,1.56,.64,1), box-shadow .15s;
+  }
+  .qlink:active { transform: scale(0.95); }
+  .qlink.primary-link {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .qlink.blue-link {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+  }
+  .qlink-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    display: block;
+  }
+  .qlink-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    display: block;
+  }
+  .qlink-arrow {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .blue-link .qlink-arrow { color: var(--blue); }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    background: var(--surface-2);
+    padding: 5px;
+    border-radius: 13px;
+    margin-bottom: 16px;
+  }
+  .tab {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 9px 2px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background .18s, color .18s, transform .14s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap;
+  }
+  .tab:active { transform: scale(0.92); }
+  .tab.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: 0 2px 6px rgba(0,0,0,.09);
+  }
+  .panel { display: none; }
+  .panel.active {
+    display: block;
+    animation: panelIn .28s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 700px) {
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+  }
+  .step {
+    display: flex;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .step:last-child { border-bottom: 0; padding-bottom: 0; }
+  .num {
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-body strong { display: block; font-size: 14.5px; margin-bottom: 2px; }
+  .step-body span { font-size: 13.5px; color: var(--muted); }
+  .pts {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 1px 7px;
+    border-radius: 5px;
+    margin-left: 4px;
+  }
+  .callout {
+    background: var(--warn-soft);
+    border-left: 4px solid var(--warn);
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13.5px;
+  }
+  .callout strong { color: var(--warn); }
+
+  /* Controls & Chips */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .search {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14.5px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: transform .13s cubic-bezier(.34,1.56,.64,1), background .15s;
+  }
+  .chip:active { transform: scale(0.91); }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Theory Accordion (필기 핵심) */
+  .theory-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 15px;
+    margin-bottom: 9px;
+    cursor: pointer;
+    transition: transform .15s cubic-bezier(.34,1.56,.64,1), border-color .18s, box-shadow .18s;
+  }
+  .theory-item:active { transform: scale(0.97); }
+  .theory-item.open {
+    border-color: var(--accent);
+    box-shadow: 0 6px 18px rgba(16, 124, 65, 0.1);
+  }
+  .theory-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .theory-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .theory-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .theory-tag.s2 {
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .theory-title {
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .theory-chevron {
+    font-size: 14px;
+    color: var(--muted);
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+    flex-shrink: 0;
+  }
+  .theory-item.open .theory-chevron {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+  .theory-body {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-size: 13.5px;
+    animation: popReveal .25s cubic-bezier(.22,1,.36,1) both;
+  }
+  .theory-item.open .theory-body { display: block; }
+  @keyframes popReveal {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .theory-body ul {
+    margin: 0 0 10px;
+    padding-left: 18px;
+  }
+  .theory-body li { margin-bottom: 5px; }
+  .theory-tip {
+    background: var(--surface-2);
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Functions */
+  .fn-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: transform .14s cubic-bezier(.34,1.56,.64,1), border-color .15s;
+  }
+  .fn-item:active { transform: scale(0.97); }
+  .fn-item.open { border-color: var(--accent); }
+  .fn-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .fn-name {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .fn-cat {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--surface-2);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .fn-short { margin-top: 4px; font-size: 13.5px; }
+  .fn-detail {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    animation: popReveal .22s ease both;
+  }
+  .fn-item.open .fn-detail { display: block; }
+  .code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: var(--surface-2);
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin: 6px 0;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  /* Quiz */
+  .quiz-summary {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .quiz-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .score-box {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .sub-scores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .sub-pill {
+    background: var(--surface-2);
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    padding: 7px 11px;
+    border-radius: 9px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .13s cubic-bezier(.34,1.56,.64,1);
+  }
+  .btn:active { transform: scale(0.92); }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+  .q-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .q-text {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    margin-bottom: 7px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: transform .13s cubic-bezier(.34,1.56,.64,1), background .15s, border-color .15s;
+  }
+  .opt:active { transform: scale(0.97); }
+  .opt.correct {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+    animation: bouncePop .32s cubic-bezier(.34,1.56,.64,1);
+  }
+  .opt.wrong {
+    background: var(--bad-soft);
+    border-color: var(--bad);
+    color: var(--bad);
+    animation: shakeIt .3s ease;
+  }
+  @keyframes bouncePop {
+    0% { transform: scale(0.96); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shakeIt {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .explain {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    font-size: 13px;
+    display: none;
+    animation: popReveal .22s ease both;
+  }
+  .explain.show { display: block; }
+
+  .single-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th { color: var(--muted); font-size: 12.5px; }
+  .shortcut-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+  .sc {
+    background: var(--surface-2);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+  .sc kbd {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .link-btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 9px 14px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: transform .13s cubic-bezier(.34,1.56,.64,1);
+  }
+  .link-btn:active { transform: scale(0.94); }
+  .link-btn.blue { background: var(--blue); }
+
+  /* Tap Motion Graphics (Hearts + Ripple) */
+  .tap-ripple {
+    position: fixed;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.5px solid var(--pink);
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0.9;
+    animation: rippleOut .55s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  @keyframes rippleOut {
+    to { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+  }
+  .tap-heart {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-size: 18px;
+    user-select: none;
+    transform: translate(-50%, -50%);
+    animation: heartFly var(--dur, .85s) cubic-bezier(.22,1,.36,1) forwards;
+  }
+  @keyframes heartFly {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); }
+    35% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px) * 0.4), calc(-50% - 28px)) scale(1.25) rotate(var(--rot, 10deg)); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -75px))) scale(0.75) rotate(var(--rot, 18deg)); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">국민컴퓨터학원 · 2급 필기/실기 올인원</span>
+    <h1>컴퓨터활용능력 2급<br>자격증의 모든 것</h1>
+    <div class="academy-bar">
+      <span>🏫 국민컴퓨터학원</span>
+      <a class="academy-tel" href="tel:042-673-5666">📞 문의 042-673-5666</a>
+      <a class="inquiry-pill" href="https://kukminc.netlify.app/" target="_blank" rel="noopener">💬 문의 누르세요 ↗</a>
+    </div>
+    <p class="sub">누를 때마다 하트가 톡! 기출문제 40선 · 필기 핵심 · 영진 CBT · 원서접수</p>
+  </header>
+
+  <!-- 상단 핵심 바로가기 -->
+  <div class="quick-links">
+    <a class="qlink primary-link" href="https://license.korcham.net/" target="_blank" rel="noopener">
+      <div>
+        <span class="qlink-title">📝 원서접수 바로가기</span>
+        <span class="qlink-desc">대한상공회의소 자격평가사업단</span>
+      </div>
+      <span class="qlink-arrow">↗</span>
+    </a>
+    <a class="qlink blue-link" href="https://cbt.youngjin.com/" target="_blank" rel="noopener">
+      <div>
+        <span class="qlink-title">💻 영진 CBT 모의고사</span>
+        <span class="qlink-desc">무료 온라인 기출·OMR 채점</span>
+      </div>
+      <span class="qlink-arrow">↗</span>
+    </a>
+    <a class="qlink" href="https://www.comcbt.com/xe/c2" target="_blank" rel="noopener">
+      <div>
+        <span class="qlink-title">📂 기출문제 자료실</span>
+        <span class="qlink-desc">과년도 기출 다운 (ComCBT)</span>
+      </div>
+      <span class="qlink-arrow">↗</span>
+    </a>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="quiz">기출 풀기</button>
+    <button class="tab" data-tab="theory">필기 핵심</button>
+    <button class="tab" data-tab="strategy">실기 전략</button>
+    <button class="tab" data-tab="functions">필수 함수</button>
+    <button class="tab" data-tab="guide">원서·개정</button>
+  </nav>
+
+  <!-- 1. 기출 풀기 (140문항: 컴활 40 + 2027 AI 100) -->
+  <section id="quiz" class="panel active">
+    <div class="quiz-summary">
+      <div class="quiz-top">
+        <div class="score-box" id="scoreText">선택 0 / 140 · 미제출</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn" id="btnRandom20">🎲 랜덤 20문제</button>
+          <button class="btn" id="btnViewMode">한 문제씩 풀기</button>
+          <button class="btn" id="btnResetQuiz">초기화</button>
+          <button class="btn primary" id="btnSubmitQuiz">📝 제출하기</button>
+        </div>
+      </div>
+      <div class="chips" id="quizChips" style="margin-bottom:8px;">
+        <button class="chip active" data-qcat="전체">전체 (140)</button>
+        <button class="chip" data-qcat="AI">🤖 2027 AI (100)</button>
+        <button class="chip" data-qcat="1과목">1과목 (15)</button>
+        <button class="chip" data-qcat="2과목">2과목 (15)</button>
+        <button class="chip" data-qcat="실기">실기 (10)</button>
+        <button class="chip" data-qcat="오답">❌ 틀린 문제</button>
+      </div>
+      <div class="sub-scores" id="subScores"></div>
+    </div>
+    <div id="resultBanner"></div>
+    <div id="quizList"></div>
+  </section>
+
+  <!-- 2. 필기 2급 핵심 내용 (누르면 펼쳐지는 아코디언) -->
+  <section id="theory" class="panel">
+    <div class="controls">
+      <div class="chips" id="theoryChips">
+        <button class="chip active" data-tcat="전체">전체 핵심 (12단원)</button>
+        <button class="chip" data-tcat="1과목">1과목 컴퓨터 일반 (6)</button>
+        <button class="chip" data-tcat="2과목">2과목 스프레드시트 (6)</button>
+      </div>
+    </div>
+    <div id="theoryList"></div>
+  </section>
+
+  <!-- 3. 실기 전략 -->
+  <section id="strategy" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>⏱️ 40분 실기, 이 순서로 풀면 70점 넘어요</h2>
+        <div class="step">
+          <div class="num">1</div>
+          <div class="step-body">
+            <strong>기본작업 (자료 입력·고급필터·조건부서식) <span class="pts">20점</span></strong>
+            <span>가장 쉽고 배점이 확실합니다. 10분 안에 실수 없이 20점을 챙기고 시작하세요.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <div class="step-body">
+            <strong>분석작업 (부분합·피벗테이블·목표값 등) <span class="pts">20점</span></strong>
+            <span>메뉴 순서만 익히면 100% 맞출 수 있는 구간! 정렬 먼저 하고 부분합 누르기 잊지 마세요.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <div class="step-body">
+            <strong>기타작업 (매크로 + 차트) <span class="pts">20점</span></strong>
+            <span>매크로는 기록 시작 전 셀 위치만 조심하고, 차트는 지시한 항목(제목·범례·레이블)만 빠짐없이!</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">4</div>
+          <div class="step-body">
+            <strong>계산작업 (함수 5문제) <span class="pts">40점(문제당 8점)</span></strong>
+            <span>앞에서 60점을 깔았으니 5문제 중 <strong>쉬운 2~3문제</strong>만 맞춰도 76~84점으로 합격! 어려운 함수 1문제에 10분 쓰지 말고 바로 넘어가세요.</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>⌨️ 수업·시험장 필수 단축키</h2>
+          <div class="shortcut-grid">
+            <div class="sc"><kbd>F4</kbd>절대참조($A$1) 전환</div>
+            <div class="sc"><kbd>Ctrl + Shift + Enter</kbd>배열수식 (2급은 일반 수식 위주)</div>
+            <div class="sc"><kbd>Ctrl + 1</kbd>셀 서식 창 열기</div>
+            <div class="sc"><kbd>Alt + Enter</kbd>셀 안 줄바꿈</div>
+            <div class="sc"><kbd>Ctrl + ;</kbd>오늘 날짜 입력</div>
+            <div class="sc"><kbd>F2</kbd>수식/셀 내용 편집</div>
+            <div class="sc"><kbd>Ctrl + Space</kbd>열 전체 선택</div>
+            <div class="sc"><kbd>Shift + Space</kbd>행 전체 선택</div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>⚠️ 시험장 실격·감점 주의</strong><br>
+          • <strong>세벌식 자판</strong> 사용 금지 (두벌식만 가능)<br>
+          • 윈도우 <strong>계산기·메모장</strong> 실행 금지<br>
+          • 매크로 문제에서 <strong>개발 도구 → 매크로 기록</strong> 시 단축키·이름 정확히 입력, 도형 지정 필수<br>
+          • 필기는 과목당 <strong>40점 이상 + 평균 60점 이상</strong> (한 과목이라도 35점이면 과락!)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 필수 함수 -->
+  <section id="functions" class="panel">
+    <div class="controls">
+      <input id="fnSearch" class="search" type="search" placeholder="함수 이름이나 기능 검색 (예: VLOOKUP, 순위, 개수, 조건)">
+      <div class="chips" id="fnChips">
+        <button class="chip active" data-cat="전체">전체 (20)</button>
+        <button class="chip" data-cat="조건·논리">조건·논리</button>
+        <button class="chip" data-cat="통계·집계">통계·집계</button>
+        <button class="chip" data-cat="찾기·참조">찾기·참조</button>
+        <button class="chip" data-cat="문자·날짜·수학">문자·날짜·수학</button>
+        <button class="chip" data-cat="데이터베이스">데이터베이스</button>
+      </div>
+    </div>
+    <div id="fnList"></div>
+  </section>
+
+  <!-- 5. 원서접수·영진 CBT·2027 개정 -->
+  <section id="guide" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>📝 대한상의 원서접수 5단계</h2>
+        <div class="step">
+          <div class="num">1</div>
+          <div class="step-body">
+            <strong>회원가입 & 증명사진 먼저 등록</strong>
+            <span>접수일 전에 최근 6개월 이내 사진(JPG 권장)을 먼저 올려두면 자리가 빨리 마감될 때 놓치지 않아요.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <div class="step-body">
+            <strong>상시검정 → 컴퓨터활용능력 2급 선택</strong>
+            <span>원하는 지역(대전상공회의소 등)과 시험장·날짜를 고릅니다. 접수일 기준 4일 이후 날짜부터 선택 가능해요.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <div class="step-body">
+            <strong>결제 및 수험표 확인</strong>
+            <span>인터넷 접수 수수료 1,200원이 별도 추가됩니다. 시험 당일 신분증 + 수험표(또는 코참패스 앱) 필수!</span>
+          </div>
+        </div>
+        <a class="link-btn" href="https://license.korcham.net/" target="_blank" rel="noopener">대한상공회의소 원서접수 열기 ↗</a>
+      </div>
+
+      <div class="card">
+        <h2>💻 영진 CBT 모의고사 이렇게 쓰세요</h2>
+        <div class="step">
+          <div class="num">1</div>
+          <div class="step-body">
+            <strong>종목에서 '컴퓨터활용능력 2급' 선택</strong>
+            <span>로그인 없이도 무료로 회차별 기출문제를 실제 시험과 똑같은 화면에서 풀 수 있어요.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <div class="step-body">
+            <strong>OMR 답안 체크 → 바로 채점·해설 확인</strong>
+            <span>다 푼 뒤 제출하면 과목별 점수(40점 과락 여부)와 문항별 해설을 바로 볼 수 있습니다.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <div class="step-body">
+            <strong>최소 5회차 70점 이상 나오면 시험 접수!</strong>
+            <span>문제은행식 출제라 기출을 여러 번 풀며 오답 이유만 짚어두면 필기는 확실히 붙습니다.</span>
+          </div>
+        </div>
+        <a class="link-btn blue" href="https://cbt.youngjin.com/" target="_blank" rel="noopener">영진 CBT 모의고사 바로 풀기 ↗</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📅 2026년 12월 vs 2027년 1월 뭐가 달라지나요?</h2>
+      <table>
+        <thead>
+          <tr><th>구분</th><th>2026년 12월 29일까지</th><th>2027년 1월 1일부터</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>운영체제(필기)</strong></td><td>Windows 10</td><td><strong>Windows 11</strong> (Bluetooth 및 장치 등 설정 이름 변경)</td></tr>
+          <tr><td><strong>새로 들어가는 내용</strong></td><td>멀티미디어·전화·검색 설정</td><td><strong>인공지능(AI) 기초 활용 + AI 윤리</strong> 신설</td></tr>
+          <tr><td><strong>실기 프로그램</strong></td><td>MS Office 2021</td><td><strong>MS Office 2021 (동일!)</strong></td></tr>
+          <tr><td><strong>실기 출제 범위</strong></td><td>함수 82개 · 작업형 5문제 이내</td><td><strong>출제 항목 동일</strong> (시험장 PC OS만 Win11 전환 예정)</td></tr>
+          <tr><td><strong>합격 기준</strong></td><td>필기 과목40/평균60 · 실기 70점</td><td><strong>변경 없음</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>💡 학생 안내 포인트</h2>
+      <p style="margin:0; font-size:14px; color:var(--muted);">
+        • <strong>2026년에 필기 합격</strong>하면 유효기간 <strong>2년</strong> 안에 2027년 실기를 봐도 됩니다.<br>
+        • 2027년부터는 1과목(컴퓨터 일반)에 <strong>생성형 AI, 머신러닝·딥러닝, 환각(Hallucination), AI 윤리</strong> 문제가 새로 나오니 이 부분만 보충 자료로 챙겨 주시면 됩니다.
+      </p>
+    </div>
+  </section>
+</div>
+
+<script src="quiz-data.js"></script>
+<script>
+// === 모션그래픽: 누를 때마다 하트 + 물결 + 톡톡 효과음 ===
+let tapAudioCtx = null;
+function playTapSound(good = false) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!tapAudioCtx) tapAudioCtx = new AC();
+    if (tapAudioCtx.state === "suspended") tapAudioCtx.resume();
+    const now = tapAudioCtx.currentTime;
+    const osc = tapAudioCtx.createOscillator();
+    const gain = tapAudioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(good ? 660 : 520, now);
+    osc.frequency.exponentialRampToValueAtTime(good ? 980 : 740, now + 0.08);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(gain);
+    gain.connect(tapAudioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+  } catch (e) {}
+}
+
+function burstHearts(x, y, count = 5) {
+  const ripple = document.createElement("div");
+  ripple.className = "tap-ripple";
+  ripple.style.left = x + "px";
+  ripple.style.top = y + "px";
+  document.body.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 580);
+
+  const icons = ["❤️", "💖", "✨", "💚", "🩷"];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("span");
+    el.className = "tap-heart";
+    el.textContent = icons[Math.floor(Math.random() * icons.length)];
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.style.fontSize = (15 + Math.random() * 10) + "px";
+    el.style.setProperty("--dx", ((Math.random() - 0.5) * 90).toFixed(0) + "px");
+    el.style.setProperty("--dy", (-55 - Math.random() * 55).toFixed(0) + "px");
+    el.style.setProperty("--rot", ((Math.random() - 0.5) * 45).toFixed(0) + "deg");
+    el.style.setProperty("--dur", (0.65 + Math.random() * 0.35).toFixed(2) + "s");
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1050);
+  }
+}
+
+document.addEventListener("pointerdown", (e) => {
+  const target = e.target.closest("button, a, .theory-item, .fn-item");
+  if (!target) return;
+  const isCorrectOpt = target.classList.contains("correct");
+  burstHearts(e.clientX, e.clientY, 5);
+  playTapSound(isCorrectOpt);
+});
+
+// === 필기 2급 핵심 정리 (12단원) ===
+const THEORY = [
+  {
+    subj: "1과목",
+    title: "1. 컴퓨터 구조 · CPU · 메모리 핵심",
+    bullets: [
+      "<strong>레지스터 → 캐시 메모리(SRAM) → 주기억장치(RAM) → 보조기억장치(SSD/HDD)</strong> 순으로 빠르고 비쌉니다.",
+      "<strong>캐시 메모리(Cache)</strong>: CPU와 주기억장치(DRAM) 사이 속도 차이를 줄이는 고속 메모리(SRAM).",
+      "<strong>ROM(비휘발성)</strong>: 전원 꺼져도 유지(BIOS, 펌웨어 저장) / <strong>RAM(휘발성)</strong>: 작업 중 데이터 임시 저장.",
+      "<strong>가상 메모리</strong>: 하드디스크/SSD 일부를 RAM처럼 사용해 메모리 부족을 보완하는 기술."
+    ],
+    tip: "단골 함정: '전원이 꺼지면 지워지는 것'은 RAM(휘발성), '안 지워지는 것'은 ROM(비휘발성)!"
+  },
+  {
+    subj: "1과목",
+    title: "2. 운영체제(Windows) · 단축키 · 파일 관리",
+    bullets: [
+      "<strong>Shift + Delete</strong>: 휴지통을 거치지 않고 영구 삭제 (Delete만 누르면 휴지통 이동).",
+      "<strong>Ctrl + Esc</strong>(또는 Win키): 시작 메뉴 / <strong>Alt + F4</strong>: 현재 창 닫기 / <strong>Win + D</strong>: 바탕화면 보기.",
+      "<strong>멀티태스킹</strong>: 한 CPU가 여러 프로그램을 번갈아 처리해 동시에 실행하는 것처럼 보이게 함.",
+      "<strong>스풀링(Spooling)</strong>: 인쇄할 데이터를 하드디스크에 임시 저장해 인쇄 중에도 다른 작업 가능."
+    ],
+    tip: "바로 가기 아이콘(단축 아이콘)을 지워도 원본 파일은 삭제되지 않습니다!"
+  },
+  {
+    subj: "1과목",
+    title: "3. 인터넷 · IP 주소 · 프로토콜",
+    bullets: [
+      "<strong>DNS</strong>: 문자 도메인(www.korcham.net)을 숫자 IP 주소로 변환 / <strong>DHCP</strong>: IP 주소 자동 할당.",
+      "<strong>IPv4(32비트, 4구간)</strong> vs <strong>IPv6(128비트, 16진수 8구간, 주소 고갈 해결)</strong>.",
+      "<strong>HTTP/HTTPS</strong>(웹 문서 전송), <strong>FTP</strong>(파일 송수신), <strong>SMTP</strong>(메일 발송), <strong>POP3/IMAP</strong>(메일 수신).",
+      "<strong>게이트웨이</strong>: 서로 다른 네트워크를 연결 / <strong>라우터</strong>: 최적의 전송 경로 설정."
+    ],
+    tip: "암기 공식: '도메인을 IP로' = DNS, 'IP 자동 배정' = DHCP!"
+  },
+  {
+    subj: "1과목",
+    title: "4. 컴퓨터 보안 · 악성코드 · 방화벽",
+    bullets: [
+      "<strong>스파이웨어</strong>: 몰래 설치되어 키보드 입력·개인정보를 빼가는 악성 프로그램.",
+      "<strong>랜섬웨어</strong>: 파일을 암호화해 잠근 뒤 복구 대가로 금전을 요구.",
+      "<strong>피싱(Phishing)</strong>: 가짜 사이트·문자로 금융정보를 낚는 수법 / <strong>파밍(Pharming)</strong>: DNS 변조로 가짜 사이트 유도.",
+      "<strong>방화벽(Firewall)</strong>: 외부 불법 침입 차단(단, 내부자의 공격이나 바이러스 치료 자체는 못 함)."
+    ],
+    tip: "비밀번호는 영문·숫자·특수문자 조합 8자리 이상, 주기적 변경이 안전!"
+  },
+  {
+    subj: "1과목",
+    title: "5. 멀티미디어 · 그래픽 · 압축 파일",
+    bullets: [
+      "<strong>비트맵(레스터)</strong>: 픽셀(점) 단위, 확대 시 계단 현상(BMP, JPG, PNG, GIF).",
+      "<strong>벡터(Vector)</strong>: 점·선·수식 기반, 확대해도 깨지지 않음(AI, WMF, SVG).",
+      "<strong>JPG</strong>(손실 압축·사진용) / <strong>PNG</strong>(비손실·투명 배경) / <strong>GIF</strong>(256색·움직이는 그림).",
+      "<strong>스트리밍</strong>: 동영상·음성을 모두 받기 전에 실시간 재생하는 기술."
+    ],
+    tip: "투명 배경 + 비손실 압축을 물으면 무조건 PNG!"
+  },
+  {
+    subj: "1과목",
+    title: "6. 2027 개정 핵심 · AI 기초 & AI 윤리",
+    bullets: [
+      "<strong>생성형 AI</strong>: 텍스트·이미지·코드를 새로 만들어 내는 AI (LLM, 프롬프트 엔지니어링).",
+      "<strong>환각(Hallucination)</strong>: AI가 사실이 아닌 내용을 그럴듯하게 사실처럼 지어내는 현상.",
+      "<strong>딥페이크(Deepfake)</strong>: AI로 얼굴·음성을 정교하게 합성하는 기술 (저작권·초상권 윤리 주의).",
+      "<strong>AI 윤리 핵심</strong>: 개인정보 보호, 알고리즘 편향성 경계, 생성물 출처·저작권 확인."
+    ],
+    tip: "2027년 1월부터 1과목에 새로 출제되는 단골 예상 개념입니다!"
+  },
+  {
+    subj: "2과목",
+    title: "1. 셀 입력 · 채우기 핸들 · 참조 방식",
+    bullets: [
+      "<strong>상대참조(A1)</strong>: 복사하면 행·열 함께 이동 / <strong>절대참조($A$1)</strong>: F4 키, 행·열 모두 고정.",
+      "<strong>혼합참조</strong>: <strong>$A1</strong>(열만 고정) / <strong>A$1</strong>(행만 고정) — 구구단표 문제 단골!",
+      "문자 앞에 <strong>'(작은따옴표)</strong>를 붙이면 숫자 00123도 앞의 0이 유지되는 텍스트로 입력.",
+      "숫자 채우기 핸들 드래그 시 <strong>Ctrl</strong>을 누르면 1씩 증가, 날짜는 기본이 1일씩 증가."
+    ],
+    tip: "오류 코드 3대장: #####(열 너비 좁음), #NAME?(함수명 오타), #REF!(참조 셀 삭제)!"
+  },
+  {
+    subj: "2과목",
+    title: "2. 사용자 지정 서식 · 조건부 서식",
+    bullets: [
+      "<strong>#</strong>(불필요한 0 생략) / <strong>0</strong>(자리수만큼 0 표시) / <strong>@</strong>(문자 표시) / <strong>,</strong>(천 단위 쉼표).",
+      "예: <strong>#,##0\"원\"</strong> → 1234 입력 시 <strong>1,234원</strong> 표시 (0도 0원으로 나옴).",
+      "<strong>조건부 서식 수식</strong>: 행 전체에 색칠할 때는 데이터 범위만 잡고 열에만 $ 고정 (예: <strong>=$D4>=80</strong>).",
+      "서식 코드는 세미콜론(;)으로 <strong>양수;음수;0;텍스트</strong> 4구역 구분."
+    ],
+    tip: "조건부 서식에서 '첫 행(제목)'까지 블록 잡으면 행이 한 칸씩 밀리니 주의!"
+  },
+  {
+    subj: "2과목",
+    title: "3. 정렬 · 부분합 · 고급 필터",
+    bullets: [
+      "<strong>부분합</strong>: 실행 전 반드시 <strong>기준 필드로 먼저 정렬</strong>! 새 부분합 추가 시 '새로운 값으로 대치' 체크 해제.",
+      "<strong>고급 필터</strong>: 조건 범위에서 <strong>같은 행 = AND</strong>(모두 만족), <strong>다른 행 = OR</strong>(하나라도 만족).",
+      "고급 필터 조건에 <strong>함수식(=AVERAGE(...) 등)</strong>을 쓸 때는 조건 머리글 이름을 원본과 다르게 쓰기!",
+      "<strong>자동 필터</strong>: 단순 조건만 가능, OR 조건은 최대 2개까지만 지원."
+    ],
+    tip: "부분합 = '정렬 먼저!' 이 한 줄만 외워도 1문제 맞춥니다."
+  },
+  {
+    subj: "2과목",
+    title: "4. 피벗 테이블 · 목표값 찾기 · 데이터 통합",
+    bullets: [
+      "<strong>피벗 테이블</strong>: 방대한 표를 행/열/값/필터로 요약. 원본 수정 후 <strong>'모두 새로 고침'</strong> 필수!",
+      "<strong>목표값 찾기</strong>: 원하는 결과값(수식 셀)을 정하고 바꿀 입력 셀 1개를 역으로 계산.",
+      "<strong>시나리오</strong>: 여러 입력값의 변화에 따른 결과 예측 (요약 보고서 생성 가능).",
+      "<strong>데이터 통합</strong>: 여러 시트/범위의 표를 합계·평균 등으로 하나로 합침 (첫 행/왼쪽 열 레이블)."
+    ],
+    tip: "피벗 테이블은 '새로 고침'을 누르기 전까지 원본 변경이 자동 반영되지 않아요."
+  },
+  {
+    subj: "2과목",
+    title: "5. 차트 · 페이지 설정 · 인쇄",
+    bullets: [
+      "<strong>원형 차트</strong>: 전체 대비 항목 비율(%) / <strong>꺾은선형</strong>: 시간 흐름 추세 / <strong>분산형</strong>: 두 수치 상관관계.",
+      "<strong>이중 축(혼합) 차트</strong>: 단위 차이가 큰 두 계열을 보조 축으로 함께 표현할 때 사용.",
+      "<strong>인쇄 제목(반복할 행)</strong>: 페이지가 넘어가도 표의 제목 행이 매 장 위쪽에 인쇄되게 설정.",
+      "인쇄 시 <strong>눈금선</strong>·<strong>행/열 머리글</strong> 인쇄 여부도 페이지 설정에서 체크 가능."
+    ],
+    tip: "실기 차트는 기존 차트를 삭제하고 새로 그리면 0점 처리되니 꼭 기존 차트를 수정하세요!"
+  },
+  {
+    subj: "2과목",
+    title: "6. 매크로 · 합격 기준 총정리",
+    bullets: [
+      "<strong>매크로 이름</strong>: 첫 글자는 반드시 문자, 공백·특수문자 불가(밑줄 _ 가능).",
+      "<strong>기록 순서</strong>: 개발 도구 → 매크로 기록 → 이름/단축키 지정 → 작업 수행 → 기록 중지 → 도형에 매크로 지정.",
+      "<strong>필기 합격</strong>: 과목당 <strong>40점 이상</strong>(20문항 중 8개) + 두 과목 <strong>평균 60점 이상</strong>.",
+      "<strong>실기 합격</strong>: 100점 만점에 <strong>70점 이상</strong> (필기 합격 후 유효기간 2년 이내 응시)."
+    ],
+    tip: "매크로 기록 중 잘못 눌렀으면 당황하지 말고 기록 중지 후 같은 이름으로 다시 덮어쓰기!"
+  }
+];
+
+const FUNCTIONS = [
+  { name: "IF", cat: "조건·논리", short: "조건이 참일 때와 거짓일 때 값을 다르게 표시", syntax: "=IF(조건, 참일_때_값, 거짓일_때_값)", example: '=IF(C2>=70, "합격", "불합격")', tip: "중첩 IF는 괄호 개수 확인! 2급은 보통 2~3중첩 또는 IFS와 함께 출제." },
+  { name: "IFS", cat: "조건·논리", short: "여러 조건을 순서대로 검사해 첫 번째 참의 결과 반환", syntax: "=IFS(조건1, 값1, 조건2, 값2, ...)", example: '=IFS(C2>=90,"A", C2>=80,"B", TRUE,"C")', tip: "마지막 나머지 조건에 TRUE를 넣으면 그 외 모든 경우가 처리돼요." },
+  { name: "AND / OR", cat: "조건·논리", short: "모두 참(AND)이거나 하나라도 참(OR)인지 검사", syntax: "=AND(조건1, 조건2) / =OR(조건1, 조건2)", example: '=IF(AND(B2>=60, C2>=60), "통과", "재시험")', tip: "IF 함수의 첫 번째 인수(조건) 자리에 넣어서 쓰는 단골 콤비!" },
+  { name: "IFERROR", cat: "조건·논리", short: "수식 결과가 오류(#N/A, #DIV/0! 등)일 때 대체값 표시", syntax: "=IFERROR(원래_수식, 오류일_때_값)", example: '=IFERROR(VLOOKUP(A2,$E$2:$F$10,2,0), "없음")', tip: "VLOOKUP이나 나눗셈(#DIV/0!)을 감싸는 문제로 자주 나옵니다." },
+  { name: "COUNTIF / COUNTIFS", cat: "통계·집계", short: "조건에 맞는 셀 개수 세기 (단일/다중 조건)", syntax: "=COUNTIF(범위, 조건)", example: '=COUNTIF($B$2:$B$20, ">=80")', tip: "부등호(>=)나 와일드카드(*, ?)가 들어가면 반드시 큰따옴표(\"\")로 묶기!" },
+  { name: "SUMIF / SUMIFS", cat: "통계·집계", short: "조건에 맞는 행의 합계 구하기", syntax: "=SUMIF(조건범위, 조건, 합계범위) / =SUMIFS(합계범위, 조건범위1, 조건1, ...)", example: '=SUMIFS($D$2:$D$20, $B$2:$B$20, "서울", $C$2:$C$20, ">=10")', tip: "주의! SUMIF는 합계범위가 맨 뒤, SUMIFS는 합계범위가 맨 앞입니다." },
+  { name: "AVERAGEIF / AVERAGEIFS", cat: "통계·집계", short: "조건에 맞는 셀들의 평균 구하기", syntax: "=AVERAGEIF(조건범위, 조건, 평균범위)", example: '=AVERAGEIF($B$2:$B$20, "영업부", $D$2:$D$20)', tip: "SUMIF/SUMIFS와 인수 위치 규칙이 똑같아요." },
+  { name: "RANK.EQ", cat: "통계·집계", short: "범위 안에서 내 점수의 순위 구하기", syntax: "=RANK.EQ(내_점수, 전체_범위, [정렬방식])", example: '=RANK.EQ(C2, $C$2:$C$20, 0)', tip: "전체 범위는 꼭 F4로 절대참조($)! 0(생략)은 내림차순(큰 값이 1등), 1은 오름차순(작은 값이 1등)." },
+  { name: "LARGE / SMALL", cat: "통계·집계", short: "범위에서 k번째로 큰 값 / 작은 값 구하기", syntax: "=LARGE(범위, k) / =SMALL(범위, k)", example: "=LARGE($C$2:$C$20, 2)", tip: "2번째로 큰 값, 3번째로 작은 값 구할 때 MAX/MIN 대신 사용." },
+  { name: "VLOOKUP", cat: "찾기·참조", short: "표의 첫 열에서 값을 찾아 오른쪽 n번째 열 값 가져오기", syntax: "=VLOOKUP(찾을값, 표범위, 열번호, [일치옵션])", example: "=VLOOKUP(A2, $F$2:$H$10, 3, 0)", tip: "표 범위는 반드시 F4 절대참조! 정확한 일치는 0(FALSE), 구간표(학점·세율)는 1(TRUE)." },
+  { name: "HLOOKUP", cat: "찾기·참조", short: "표의 첫 행에서 값을 찾아 아래쪽 n번째 행 값 가져오기", syntax: "=HLOOKUP(찾을값, 표범위, 행번호, [일치옵션])", example: "=HLOOKUP(B2, $F$1:$J$3, 2, 1)", tip: "표가 가로로 길면 HLOOKUP, 세로로 길면 VLOOKUP!" },
+  { name: "INDEX + MATCH", cat: "찾기·참조", short: "행·열 위치(MATCH)로 표의 값(INDEX) 찾아오기", syntax: "=INDEX(값범위, MATCH(찾을값, 찾을범위, 0))", example: "=INDEX($F$2:$F$10, MATCH(A2, $G$2:$G$10, 0))", tip: "찾을 값이 오른쪽 열에 있어 VLOOKUP을 못 쓸 때 단골 출제!" },
+  { name: "CHOOSE", cat: "찾기·참조", short: "번호(1, 2, 3...)에 따라 지정한 값 중 하나 선택", syntax: "=CHOOSE(번호, 값1, 값2, 값3, ...)", example: '=CHOOSE(WEEKDAY(A2,2),"월","화","수","목","금","토","일")', tip: "WEEKDAY 또는 MID로 뽑은 숫자(1,2,3)와 짝지어 자주 나옵니다." },
+  { name: "LEFT / MID / RIGHT", cat: "문자·날짜·수학", short: "글자의 왼쪽·가운데·오른쪽 일부 추출", syntax: "=MID(문자, 시작위치, 글자수)", example: '=MID(B2, 8, 1)', tip: "주민번호 8번째 자리 추출처럼 숫자처럼 보여도 결과는 '텍스트'이므로 비교할 때 \"1\"처럼 따옴표 필요!" },
+  { name: "TEXT", cat: "문자·날짜·수학", short: "숫자나 날짜를 원하는 서식 문자열로 변환", syntax: '=TEXT(값, "서식코드")', example: '=TEXT(A2, "#,##0원")', tip: '날짜에서 요일 뽑을 때 =TEXT(A2, "aaaa") → "월요일" 처럼도 활용!' },
+  { name: "DATE / YEAR / MONTH / DAY", cat: "문자·날짜·수학", short: "날짜 만들기 및 연·월·일 추출", syntax: "=DATE(년, 월, 일)", example: "=DATE(YEAR(A2)+1, MONTH(A2), DAY(A2))", tip: "DATEDIF나 DAYS(종료일, 시작일)와 함께 근속일수/만기일 문제에 출제." },
+  { name: "ROUND / ROUNDUP / ROUNDDOWN", cat: "문자·날짜·수학", short: "지정한 자릿수로 반올림 / 올림 / 내림", syntax: "=ROUND(숫자, 자릿수)", example: "=ROUND(1234.567, -1)  → 1230", tip: "자릿수: 소수 첫째 자리까지(1), 정수 일의 자리(0), 십의 자리(-1), 백의 자리(-2)." },
+  { name: "MOD / QUOTIENT", cat: "문자·날짜·수학", short: "나눗셈의 나머지(MOD)와 몫(QUOTIENT) 구하기", syntax: "=MOD(숫자, 나누는수)", example: '=IF(MOD(MID(B2,8,1),2)=1, "남", "여")', tip: "짝수/홀수 구분할 때 MOD(값, 2)가 단골!" },
+  { name: "DSUM / DAVERAGE / DCOUNT", cat: "데이터베이스", short: "필드명이 포함된 표에서 조건 범위로 합계·평균·개수", syntax: "=DSUM(표전체_제목포함, 열번호_또는_필드명, 조건범위)", example: '=DSUM($A$1:$E$20, "매출액", $G$1:$G$2)', tip: "표 범위와 조건 범위 모두 반드시 '열 머리글(제목)'을 포함해야 합니다!" },
+  { name: "DMAX / DMIN / DCOUNTA", cat: "데이터베이스", short: "데이터베이스 조건에 맞는 최댓값·최솟값·비어있지 않은 셀 개수", syntax: "=DMAX(표전체, 열, 조건범위)", example: "=DMAX($A$1:$E$20, 4, $G$1:$H$2)", tip: "DCOUNT는 숫자만 세고, DCOUNTA는 문자 포함 비어있지 않은 셀을 다 셉니다." }
+];
+
+const QUIZZES = window.QUIZ_BANK || [];
+
+const STORE_KEY = "comhwal2_quiz_state_v2";
+let state = { answers: {}, submitted: false, randomIds: null };
+try {
+  const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+  if (raw && typeof raw === "object") state = { answers: raw.answers || {}, submitted: !!raw.submitted, randomIds: raw.randomIds || null };
+} catch (e) {}
+
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// Tabs
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  });
+});
+
+// Theory render
+let theoryCat = "전체";
+const theoryList = document.getElementById("theoryList");
+
+function renderTheory() {
+  const items = THEORY.filter(t => theoryCat === "전체" || t.subj === theoryCat);
+  theoryList.innerHTML = items.map((t, idx) => `
+    <div class="theory-item${idx === 0 ? " open" : ""}">
+      <div class="theory-head">
+        <div class="theory-title-wrap">
+          <span class="theory-tag${t.subj === "2과목" ? " s2" : ""}">${t.subj}</span>
+          <span class="theory-title">${t.title}</span>
+        </div>
+        <span class="theory-chevron">▼</span>
+      </div>
+      <div class="theory-body">
+        <ul>${t.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+        <div class="theory-tip">💡 ${t.tip}</div>
+      </div>
+    </div>
+  `).join("");
+
+  theoryList.querySelectorAll(".theory-item").forEach(el => {
+    el.addEventListener("click", () => el.classList.toggle("open"));
+  });
+}
+
+document.getElementById("theoryChips").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  document.querySelectorAll("#theoryChips .chip").forEach(c => c.classList.remove("active"));
+  chip.classList.add("active");
+  theoryCat = chip.dataset.tcat;
+  renderTheory();
+});
+renderTheory();
+
+// Functions render
+let currentCat = "전체";
+const fnList = document.getElementById("fnList");
+const fnSearch = document.getElementById("fnSearch");
+
+function renderFunctions() {
+  const q = fnSearch.value.trim().toLowerCase();
+  const items = FUNCTIONS.filter(f => {
+    const matchCat = currentCat === "전체" || f.cat === currentCat;
+    const matchQ = !q || f.name.toLowerCase().includes(q) || f.short.toLowerCase().includes(q) || f.tip.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  fnList.innerHTML = items.length ? items.map(f => `
+    <div class="fn-item">
+      <div class="fn-head">
+        <span class="fn-name">${f.name}</span>
+        <span class="fn-cat">${f.cat}</span>
+      </div>
+      <div class="fn-short">${f.short}</div>
+      <div class="fn-detail">
+        <div><strong>구문</strong></div>
+        <div class="code">${f.syntax}</div>
+        <div><strong>예시</strong></div>
+        <div class="code">${f.example}</div>
+        <div style="color:var(--muted); margin-top:6px;">💡 ${f.tip}</div>
+      </div>
+    </div>
+  `).join("") : '<div class="card">검색 결과가 없습니다.</div>';
+
+  fnList.querySelectorAll(".fn-item").forEach(el => {
+    el.addEventListener("click", () => el.classList.toggle("open"));
+  });
+}
+
+document.getElementById("fnChips").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  document.querySelectorAll("#fnChips .chip").forEach(c => c.classList.remove("active"));
+  chip.classList.add("active");
+  currentCat = chip.dataset.cat;
+  renderFunctions();
+});
+fnSearch.addEventListener("input", renderFunctions);
+renderFunctions();
+
+// Quiz render (시험 모드: 답 체크 후 [제출하기] → 점수·합격 판정 & 오답 다시 풀기)
+let quizCat = "전체";
+let singleMode = false;
+let singlePos = 0;
+const quizList = document.getElementById("quizList");
+const scoreText = document.getElementById("scoreText");
+const subScores = document.getElementById("subScores");
+const resultBanner = document.getElementById("resultBanner");
+const btnSubmitQuiz = document.getElementById("btnSubmitQuiz");
+
+function getActiveRows() {
+  if (state.randomIds && state.randomIds.length) {
+    return state.randomIds.map(idx => ({ q: QUIZZES[idx], idx })).filter(x => x.q);
+  }
+  return QUIZZES.map((q, idx) => ({ q, idx })).filter(({ q, idx }) => {
+    if (quizCat === "전체") return true;
+    if (quizCat === "오답") return state.submitted && state.answers[idx] !== undefined && state.answers[idx] !== q.ans;
+    return q.subj === quizCat;
+  });
+}
+
+function updateScore() {
+  const rows = getActiveRows();
+  const done = rows.filter(({ idx }) => state.answers[idx] !== undefined).length;
+  if (!state.submitted) {
+    scoreText.textContent = `선택 ${done} / ${rows.length} · 제출 전`;
+    btnSubmitQuiz.textContent = "📝 제출하기";
+    resultBanner.innerHTML = "";
+  } else {
+    const ok = rows.filter(({ q, idx }) => state.answers[idx] === q.ans).length;
+    const score = rows.length ? Math.round((ok / rows.length) * 100) : 0;
+    const wrongCount = rows.filter(({ q, idx }) => state.answers[idx] !== undefined && state.answers[idx] !== q.ans).length;
+    const pass = score >= 60;
+    scoreText.textContent = `채점 완료 · ${ok}/${rows.length}개 정답 (${score}점)`;
+    btnSubmitQuiz.textContent = "🔄 다시 풀기";
+    resultBanner.innerHTML = `
+      <div class="card" style="border-color:${pass ? "var(--accent)" : "var(--bad)"}; background:${pass ? "var(--accent-soft)" : "var(--bad-soft)"};">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div>
+            <div style="font-size:17px; font-weight:900; color:${pass ? "var(--accent)" : "var(--bad)"};">
+              ${pass ? "🎉 합격 기준 통과!" : "💪 조금만 더 연습해요!"} (${score}점 · ${ok}/${rows.length})
+            </div>
+            <div style="font-size:13px; color:var(--text); margin-top:3px;">
+              틀린 문제 ${wrongCount}개 · 미풀이 ${rows.length - done}개 (각 문제 아래 해설을 확인하세요)
+            </div>
+          </div>
+          ${wrongCount > 0 ? `<button class="btn primary" id="btnRetryWrong">❌ 틀린 문제 ${wrongCount}개 다시 풀기</button>` : ""}
+        </div>
+      </div>
+    `;
+    const retryBtn = document.getElementById("btnRetryWrong");
+    if (retryBtn) {
+      retryBtn.onclick = () => {
+        const wrongIds = rows.filter(({ q, idx }) => state.answers[idx] !== undefined && state.answers[idx] !== q.ans).map(r => r.idx);
+        wrongIds.forEach(id => { delete state.answers[id]; });
+        state.randomIds = wrongIds;
+        state.submitted = false;
+        singlePos = 0;
+        saveState();
+        renderQuiz();
+      };
+    }
+  }
+
+  const calc = (subj) => {
+    const idxs = QUIZZES.map((q, i) => q.subj === subj ? i : -1).filter(i => i >= 0);
+    const ok = idxs.filter(i => state.answers[i] === QUIZZES[i].ans).length;
+    return state.submitted ? `${subj} ${ok}/${idxs.length}` : `${subj} ${idxs.length}문항`;
+  };
+  subScores.innerHTML = `
+    <span class="sub-pill">${calc("AI")}</span>
+    <span class="sub-pill">${calc("1과목")}</span>
+    <span class="sub-pill">${calc("2과목")}</span>
+    <span class="sub-pill">${calc("실기")}</span>
+    ${state.randomIds ? '<span class="sub-pill" style="color:var(--accent);">🎲 랜덤·선별 모드</span>' : ''}
+  `;
+}
+
+function renderCard({ q, idx }, displayNo) {
+  const picked = state.answers[idx];
+  const hasPick = picked !== undefined;
+  const showGrade = state.submitted;
+  let statusText = hasPick ? "✅ 선택됨" : "미선택";
+  if (showGrade) {
+    statusText = picked === q.ans ? "✅ 정답" : (hasPick ? "❌ 오답" : "⚪ 미선택");
+  }
+  return `
+    <div class="q-card" data-idx="${idx}">
+      <div class="q-meta"><span>Q${displayNo}. ${q.cat}</span><span>${statusText}</span></div>
+      <div class="q-text">${q.q}</div>
+      ${q.opts.map((o, oi) => {
+        let cls = "opt";
+        if (showGrade) {
+          if (oi === q.ans) cls += " correct";
+          else if (oi === picked) cls += " wrong";
+        } else if (oi === picked) {
+          cls += " correct";
+        }
+        return `<button class="${cls}" data-oi="${oi}">${oi + 1}. ${o}</button>`;
+      }).join("")}
+      <div class="explain ${showGrade ? "show" : ""}">💡 ${q.exp}</div>
+    </div>
+  `;
+}
+
+function renderQuiz() {
+  const rows = getActiveRows();
+  if (!rows.length) {
+    quizList.innerHTML = '<div class="card">해당하는 문제가 없습니다! 전체 보기나 랜덤 20문제를 눌러 보세요.</div>';
+    updateScore();
+    return;
+  }
+
+  if (singleMode) {
+    if (singlePos >= rows.length) singlePos = rows.length - 1;
+    if (singlePos < 0) singlePos = 0;
+    const row = rows[singlePos];
+    quizList.innerHTML = renderCard(row, singlePos + 1) + `
+      <div class="single-nav">
+        <button class="btn" id="btnPrevQ" ${singlePos === 0 ? "disabled" : ""}>◀ 이전 문제</button>
+        <span style="font-size:13px; color:var(--muted); font-weight:700;">${singlePos + 1} / ${rows.length}</span>
+        <button class="btn primary" id="btnNextQ" ${singlePos >= rows.length - 1 ? "disabled" : ""}>다음 문제 ▶</button>
+      </div>
+    `;
+    document.getElementById("btnPrevQ").onclick = () => { singlePos--; renderQuiz(); };
+    document.getElementById("btnNextQ").onclick = () => { singlePos++; renderQuiz(); };
+  } else {
+    quizList.innerHTML = rows.map((r, i) => renderCard(r, i + 1)).join("");
+  }
+
+  quizList.querySelectorAll(".opt").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (state.submitted) return;
+      const card = btn.closest(".q-card");
+      const idx = Number(card.dataset.idx);
+      const oi = Number(btn.dataset.oi);
+      state.answers[idx] = oi;
+      saveState();
+      renderQuiz();
+    });
+  });
+  updateScore();
+}
+
+document.getElementById("quizChips").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  document.querySelectorAll("#quizChips .chip").forEach(c => c.classList.remove("active"));
+  chip.classList.add("active");
+  quizCat = chip.dataset.qcat;
+  state.randomIds = null;
+  singlePos = 0;
+  saveState();
+  renderQuiz();
+});
+
+document.getElementById("btnRandom20").addEventListener("click", () => {
+  state.randomIds = null;
+  const pool = QUIZZES.map((q, idx) => ({ q, idx }))
+    .filter(({ q }) => quizCat === "전체" || quizCat === "오답" || q.subj === quizCat)
+    .map(x => x.idx);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const picked = pool.slice(0, Math.min(20, pool.length));
+  picked.forEach(id => { delete state.answers[id]; });
+  state.randomIds = picked;
+  state.submitted = false;
+  singlePos = 0;
+  saveState();
+  renderQuiz();
+});
+
+btnSubmitQuiz.addEventListener("click", () => {
+  if (!state.submitted) {
+    state.submitted = true;
+    saveState();
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    const rows = getActiveRows();
+    rows.forEach(({ idx }) => { delete state.answers[idx]; });
+    state.submitted = false;
+    singlePos = 0;
+    saveState();
+    renderQuiz();
+  }
+});
+
+document.getElementById("btnViewMode").addEventListener("click", e => {
+  singleMode = !singleMode;
+  singlePos = 0;
+  e.target.textContent = singleMode ? "전체 목록 보기" : "한 문제씩 풀기";
+  renderQuiz();
+});
+
+document.getElementById("btnResetQuiz").addEventListener("click", () => {
+  state = { answers: {}, submitted: false, randomIds: null };
+  quizCat = "전체";
+  singlePos = 0;
+  document.querySelectorAll("#quizChips .chip").forEach(c => c.classList.toggle("active", c.dataset.qcat === "전체"));
+  saveState();
+  renderQuiz();
+});
+
+renderQuiz();
+</script>
+</body>
+</html>
