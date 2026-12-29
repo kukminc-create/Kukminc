@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>국민컴퓨터학원 타이머</title>
+<!-- Web fonts for the standalone GitHub Pages copy: Black Han Sans / Do Hyeon (Google Fonts), Pretendard Variable (jsDelivr), DSEG7 Classic (jsDelivr, mapped below) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&display=swap" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  /* DSEG7 Classic seven-segment LED font (CDN). Falls back to monospace if offline. */
+  @font-face {
+    font-family: "DSEG7 Classic";
+    src: url("https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Regular.woff2") format("woff2"),
+         url("https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Regular.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "DSEG7 Classic";
+    src: url("https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2") format("woff2"),
+         url("https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff") format("woff");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  /*
+    Visual concept options:
+    1. Minimal full-bleed projector LED wall clock (matte black ground, gigantic glowing 7-segment digits, red strobe when finished, clean academy footer)
+    2. Pastel desktop study timer card
+    3. Analog stopwatch dial
+    Chosen: #1 — Full-bleed projector LED wall clock. Zero visual noise, readable from the very back row of a computer academy classroom, dead-simple custom time input, and instant full-screen siren + flash at 00:00.
+  */
+  :root {
+    --bg: #080b10;
+    --panel: #141a24;
+    --border: #273244;
+    --text: #f5f7fb;
+    --muted: #8fa0b8;
+    --digit: #32f0a0;
+    --warn: #ffbe2e;
+    --danger: #ff2e43;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+    overflow: hidden;
+  }
+
+  body.phase-warn { --digit: #ffbe2e; }
+  body.phase-final { --digit: #ff2e43; }
+
+  body.alarming {
+    animation: flashScreen 0.45s steps(2, end) infinite;
+  }
+
+  @keyframes flashScreen {
+    0% { background: #1e0206; }
+    50% { background: #ff1e34; }
+    100% { background: #1e0206; }
+  }
+
+  .stage {
+    height: 100dvh;
+    width: 100%;
+    padding: 16px 20px calc(18px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* Huge centered clock */
+  .clock-zone {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    text-align: center;
+  }
+
+  .clock {
+    font-family: "DSEG7 Classic", "JetBrains Mono", monospace;
+    font-size: clamp(72px, 24vw, 310px);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--digit);
+    text-shadow: 0 0 36px rgba(50, 240, 160, 0.32);
+    user-select: none;
+    transition: color 0.25s ease;
+  }
+
+  body.phase-warn .clock {
+    text-shadow: 0 0 40px rgba(255, 190, 46, 0.45);
+  }
+
+  body.phase-final .clock {
+    text-shadow: 0 0 46px rgba(255, 46, 67, 0.85);
+    animation: pulseNum 0.9s ease-in-out infinite;
+  }
+
+  @keyframes pulseNum {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.035); }
+  }
+
+  .progress-wrap {
+    margin-top: clamp(16px, 3vh, 34px);
+    width: min(92vw, 960px);
+    height: clamp(10px, 1.5vh, 18px);
+    border-radius: 999px;
+    background: #18202c;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--digit);
+    box-shadow: 0 0 18px var(--digit);
+    transition: width 0.2s linear, background 0.25s ease;
+  }
+
+  /* Compact, dead-simple control bar */
+  .controls {
+    width: min(94vw, 760px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .time-adjust {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .num-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 6px 12px;
+  }
+
+  .num-box input {
+    width: 68px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: Pretendard, "Pretendard Variable", sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    text-align: center;
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .num-box input::-webkit-outer-spin-button,
+  .num-box input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .num-box span {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .btn-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    min-height: 54px;
+    padding: 0 26px;
+    border: none;
+    border-radius: 16px;
+    font-family: "Do Hyeon", Pretendard, "Pretendard Variable", sans-serif;
+    font-size: clamp(20px, 3.6vw, 26px);
+    cursor: pointer;
+    transition: transform 0.08s ease;
+  }
+  .btn:active { transform: translateY(2px); }
+
+  .btn-start {
+    min-width: 160px;
+    background: #32f0a0;
+    color: #062116;
+    box-shadow: 0 4px 0 #199b64;
+  }
+
+  .btn-pause {
+    min-width: 160px;
+    background: #ffbe2e;
+    color: #291c00;
+    box-shadow: 0 4px 0 #b8820e;
+  }
+
+  .btn-sub {
+    background: var(--panel);
+    color: var(--text);
+    border: 2px solid var(--border);
+    box-shadow: 0 4px 0 #05070a;
+    padding: 0 18px;
+    font-size: clamp(16px, 2.8vw, 20px);
+  }
+
+  .btn-test {
+    background: rgba(255, 46, 67, 0.16);
+    color: #ffccd2;
+    border: 2px solid #ff4d5f;
+    box-shadow: 0 4px 0 #3a080e;
+    padding: 0 16px;
+    font-size: clamp(15px, 2.6vw, 18px);
+  }
+
+  /* Academy footer */
+  .footer {
+    width: 100%;
+    text-align: center;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-family: "Black Han Sans", Pretendard, "Pretendard Variable", sans-serif;
+    font-size: clamp(22px, 4.2vw, 38px);
+    letter-spacing: 0.03em;
+    color: #f5f7fb;
+  }
+  .footer .tel {
+    color: #ffdf5e;
+    margin-left: 14px;
+  }
+
+  @media (max-width: 520px) {
+    .footer .tel {
+      display: block;
+      margin-left: 0;
+      margin-top: 2px;
+      font-size: 24px;
+    }
+  }
+
+  /* Full-screen alarm overlay */
+  .alarm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 24px;
+    text-align: center;
+    animation: strobeOverlay 0.4s steps(2, end) infinite;
+  }
+  .alarm-overlay.show { display: flex; }
+
+  @keyframes strobeOverlay {
+    0% { background: rgba(155, 4, 18, 0.96); }
+    50% { background: rgba(255, 30, 48, 0.98); }
+    100% { background: rgba(155, 4, 18, 0.96); }
+  }
+
+  .siren-icon {
+    width: clamp(92px, 18vw, 150px);
+    height: clamp(92px, 18vw, 150px);
+    animation: shakeIcon 0.25s linear infinite;
+  }
+  @keyframes shakeIcon {
+    0%, 100% { transform: rotate(-10deg) scale(1); }
+    50% { transform: rotate(10deg) scale(1.08); }
+  }
+
+  .alarm-text {
+    margin: 0;
+    font-family: "Black Han Sans", Pretendard, "Pretendard Variable", sans-serif;
+    font-size: clamp(58px, 15vw, 128px);
+    color: #ffea5a;
+    text-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  .btn-stop {
+    min-width: min(320px, 85vw);
+    min-height: 78px;
+    border: 5px solid #ffea5a;
+    border-radius: 22px;
+    background: #0d1015;
+    color: #ffea5a;
+    font-family: "Black Han Sans", Pretendard, "Pretendard Variable", sans-serif;
+    font-size: clamp(32px, 6vw, 44px);
+    cursor: pointer;
+  }
+
+  /* Running mode: subtly fade adjuster so projection looks ultra clean */
+  body.running .time-adjust { opacity: 0.35; }
+  body.running .time-adjust:hover,
+  body.running .time-adjust:focus-within { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <main class="clock-zone">
+    <div class="clock" id="clockDisplay">60:00</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </main>
+
+  <section class="controls" aria-label="타이머 조작">
+    <div class="time-adjust">
+      <div class="num-box">
+        <input type="number" id="minInput" min="0" max="999" value="60" aria-label="분" />
+        <span>분</span>
+      </div>
+      <div class="num-box">
+        <input type="number" id="secInput" min="0" max="59" value="0" aria-label="초" />
+        <span>초</span>
+      </div>
+      <button class="btn btn-sub" id="applyBtn">시간 맞추기</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-start" id="startPauseBtn">시작</button>
+      <button class="btn btn-sub" id="resetBtn">초기화</button>
+      <button class="btn btn-test" id="test5sBtn">5초 테스트</button>
+      <button class="btn btn-sub" id="fullBtn" title="전체화면">전체화면</button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    국민컴퓨터학원<span class="tel">042-673-5666</span>
+  </footer>
+</div>
+
+<div class="alarm-overlay" id="alarmOverlay" role="alertdialog" aria-modal="true">
+  <svg class="siren-icon" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+    <path d="M50 8v12M16 24l10 10M84 24L74 34M8 54h14M78 54h14" stroke="#ffea5a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M25 72c0-19 11-31 25-31s25 12 25 31H25z" fill="#ffea5a" stroke="#0d1015" stroke-width="5"/>
+    <rect x="18" y="72" width="64" height="15" rx="6" fill="#0d1015"/>
+  </svg>
+  <h1 class="alarm-text">시간 종료!</h1>
+  <button class="btn-stop" id="stopAlarmBtn">사이렌 끄기</button>
+</div>
+
+<script>
+(function() {
+  const KEY_MIN = 'proj_timer_min';
+  const KEY_SEC = 'proj_timer_sec';
+
+  const savedMin = localStorage.getItem(KEY_MIN);
+  const savedSec = localStorage.getItem(KEY_SEC);
+
+  let setMin = savedMin !== null ? Math.max(0, Math.min(999, parseInt(savedMin, 10) || 0)) : 60;
+  let setSec = savedSec !== null ? Math.max(0, Math.min(59, parseInt(savedSec, 10) || 0)) : 0;
+  if (setMin === 0 && setSec === 0) setMin = 60;
+
+  let totalSeconds = setMin * 60 + setSec;
+  let remainingSeconds = totalSeconds;
+  let running = false;
+  let targetEndMs = 0;
+  let tickTimer = null;
+  let alarmInterval = null;
+  let audioCtx = null;
+
+  const clockDisplay = document.getElementById('clockDisplay');
+  const progressBar = document.getElementById('progressBar');
+  const minInput = document.getElementById('minInput');
+  const secInput = document.getElementById('secInput');
+  const applyBtn = document.getElementById('applyBtn');
+  const startPauseBtn = document.getElementById('startPauseBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const test5sBtn = document.getElementById('test5sBtn');
+  const fullBtn = document.getElementById('fullBtn');
+  const alarmOverlay = document.getElementById('alarmOverlay');
+  const stopAlarmBtn = document.getElementById('stopAlarmBtn');
+
+  minInput.value = String(setMin);
+  secInput.value = String(setSec);
+
+  function ensureAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playSirenBurst() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    const g = ctx.createGain();
+    o1.type = 'sawtooth';
+    o2.type = 'square';
+    o1.frequency.setValueAtTime(520, now);
+    o1.frequency.linearRampToValueAtTime(1480, now + 0.45);
+    o1.frequency.linearRampToValueAtTime(520, now + 0.9);
+    o2.frequency.setValueAtTime(260, now);
+    o2.frequency.linearRampToValueAtTime(740, now + 0.45);
+    o2.frequency.linearRampToValueAtTime(260, now + 0.9);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.65, now + 0.04);
+    g.gain.setValueAtTime(0.65, now + 0.85);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+    o1.connect(g);
+    o2.connect(g);
+    g.connect(ctx.destination);
+    o1.start(now); o2.start(now);
+    o1.stop(now + 0.96); o2.stop(now + 0.96);
+  }
+
+  function playCountdownBeep(final) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = final ? 'square' : 'sine';
+    o.frequency.setValueAtTime(final ? 1100 : 880, ctx.currentTime);
+    g.gain.setValueAtTime(final ? 0.35 : 0.2, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.15);
+  }
+
+  function startAlarm() {
+    stopAlarm();
+    running = false;
+    clearInterval(tickTimer);
+    tickTimer = null;
+    remainingSeconds = 0;
+    document.body.classList.remove('running');
+    document.body.classList.add('alarming');
+    alarmOverlay.classList.add('show');
+    if (navigator.vibrate) navigator.vibrate([450, 180, 450, 180, 600]);
+    playSirenBurst();
+    alarmInterval = setInterval(() => {
+      playSirenBurst();
+      if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
+    }, 980);
+    render();
+  }
+
+  function stopAlarm() {
+    if (alarmInterval) {
+      clearInterval(alarmInterval);
+      alarmInterval = null;
+    }
+    document.body.classList.remove('alarming');
+    alarmOverlay.classList.remove('show');
+    if (navigator.vibrate) navigator.vibrate(0);
+    render();
+  }
+
+  function fmt(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+
+  function render() {
+    clockDisplay.textContent = fmt(remainingSeconds);
+    const pct = totalSeconds > 0 ? Math.max(0, Math.min(100, (remainingSeconds / totalSeconds) * 100)) : 0;
+    progressBar.style.width = pct + '%';
+
+    document.body.classList.remove('phase-warn', 'phase-final');
+    if (remainingSeconds <= 60) document.body.classList.add('phase-final');
+    else if (remainingSeconds <= 300) document.body.classList.add('phase-warn');
+
+    if (running) {
+      document.body.classList.add('running');
+      startPauseBtn.textContent = '일시정지';
+      startPauseBtn.className = 'btn btn-pause';
+    } else {
+      document.body.classList.remove('running');
+      startPauseBtn.textContent = remainingSeconds < totalSeconds && remainingSeconds > 0 ? '계속' : '시작';
+      startPauseBtn.className = 'btn btn-start';
+    }
+  }
+
+  let lastWhole = remainingSeconds;
+  function tick() {
+    const left = (targetEndMs - Date.now()) / 1000;
+    if (left <= 0) {
+      startAlarm();
+      return;
+    }
+    remainingSeconds = left;
+    const whole = Math.ceil(left);
+    if (whole !== lastWhole) {
+      if (whole <= 5 && whole >= 1) playCountdownBeep(whole <= 3);
+      lastWhole = whole;
+    }
+    render();
+  }
+
+  function startTimer() {
+    ensureAudio();
+    if (remainingSeconds <= 0) remainingSeconds = totalSeconds;
+    running = true;
+    targetEndMs = Date.now() + remainingSeconds * 1000;
+    lastWhole = Math.ceil(remainingSeconds);
+    clearInterval(tickTimer);
+    tickTimer = setInterval(tick, 120);
+    render();
+  }
+
+  function pauseTimer() {
+    running = false;
+    clearInterval(tickTimer);
+    tickTimer = null;
+    remainingSeconds = Math.max(0, (targetEndMs - Date.now()) / 1000);
+    render();
+  }
+
+  function resetTo(sec) {
+    stopAlarm();
+    running = false;
+    clearInterval(tickTimer);
+    tickTimer = null;
+    totalSeconds = Math.max(1, sec);
+    remainingSeconds = totalSeconds;
+    lastWhole = totalSeconds;
+    render();
+  }
+
+  function applyCustom() {
+    const m = Math.max(0, Math.min(999, parseInt(minInput.value, 10) || 0));
+    const s = Math.max(0, Math.min(59, parseInt(secInput.value, 10) || 0));
+    if (m === 0 && s === 0) return;
+    setMin = m;
+    setSec = s;
+    minInput.value = String(m);
+    secInput.value = String(s);
+    localStorage.setItem(KEY_MIN, String(m));
+    localStorage.setItem(KEY_SEC, String(s));
+    resetTo(m * 60 + s);
+  }
+
+  applyBtn.addEventListener('click', applyCustom);
+  minInput.addEventListener('keydown', e => { if (e.key === 'Enter') applyCustom(); });
+  secInput.addEventListener('keydown', e => { if (e.key === 'Enter') applyCustom(); });
+
+  startPauseBtn.addEventListener('click', () => {
+    if (running) pauseTimer();
+    else startTimer();
+  });
+
+  resetBtn.addEventListener('click', () => resetTo(setMin * 60 + setSec));
+
+  stopAlarmBtn.addEventListener('click', () => resetTo(setMin * 60 + setSec));
+
+  test5sBtn.addEventListener('click', () => {
+    resetTo(5);
+    startTimer();
+  });
+
+  fullBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  // Hide fullscreen button if unsupported (e.g., iOS WebView)
+  if (!document.documentElement.requestFullscreen) {
+    fullBtn.style.display = 'none';
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
